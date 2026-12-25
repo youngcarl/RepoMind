@@ -11,6 +11,7 @@ import secrets
 import threading
 import zipfile
 from contextlib import asynccontextmanager
+from dataclasses import replace
 from pathlib import Path
 from typing import Annotated, Literal
 from urllib.parse import urlsplit
@@ -52,6 +53,7 @@ from . import (
     insights,
     intake,
     lifecycle,
+    local_models,
     proposal,
     quota,
     references,
@@ -180,8 +182,21 @@ def owned(db, model, ident, p):
     return item
 
 
-def create_app(config: Config | None = None) -> FastAPI:
+def create_local_app() -> FastAPI:
+    """Only the single-process, loopback launcher opts in to desktop settings."""
+    cfg = Config.load()
+    if not cfg.demo or not cfg.embedded:
+        return create_app(cfg)
+    return create_app(replace(cfg, key="", model="", base_url="", bearer=False), desktop=True)
+
+
+def create_app(config: Config | None = None, *, desktop=False) -> FastAPI:
     cfg = config or Config.load()
+    local = local_models.LocalModels(cfg) if desktop else None
+
+    def active():
+        return local.current() if local else cfg
+
     gate_policy = cfg.gate_policy()
     engine, sessions = open_store(cfg.database)
 
@@ -192,12 +207,19 @@ def create_app(config: Config | None = None) -> FastAPI:
             seed(cfg, sessions)
         stop = threading.Event()
         if cfg.embedded:
-            thread = threading.Thread(target=loop, args=(cfg, sessions, stop), daemon=True)
+            thread = threading.Thread(
+                target=loop,
+                args=(cfg, sessions, stop),
+                kwargs={"current_config": active} if local else {},
+                daemon=True,
+            )
             thread.start()
         try:
             yield
         finally:
             stop.set()
+            if local:
+                local.clear()
             if cfg.embedded:
                 thread.join(timeout=2)
             engine.dispose()
@@ -206,7 +228,7 @@ def create_app(config: Config | None = None) -> FastAPI:
         title="RepoMind",
         version=__version__,
         lifespan=lifespan,
-        docs_url="/docs" if cfg.demo else None,
+        docs_url="/docs" if cfg.demo and not local else None,
         redoc_url=None,
     )
     app.state.sessions = sessions
@@ -222,6 +244,8 @@ def create_app(config: Config | None = None) -> FastAPI:
 
     @app.middleware("http")
     async def boundary(request: Request, call_next):
+        if local and not local_models.trusted(request):
+            return JSONResponse({"detail": local_models.FORBIDDEN}, status_code=403)
         if request.method in {"POST", "PUT", "PATCH", "DELETE"}:
             origin = request.headers.get("origin")
             try:
@@ -306,13 +330,15 @@ def create_app(config: Config | None = None) -> FastAPI:
 
     @app.get("/api/session")
     def session(p=Depends(principal)):
+        route = active()
         return dict(
             workspace=p.workspace,
             actor=p.actor,
             role=p.role,
             demo=cfg.demo,
-            remote_enabled=cfg.remote,
-            model=cfg.model if cfg.remote else None,
+            remote_enabled=route.remote,
+            model=route.model if route.remote else None,
+            **({"local_models": True} if local and p.role == "developer" else {}),
             verification_enabled=cfg.verify_sample,
         )
 
@@ -478,12 +504,12 @@ def create_app(config: Config | None = None) -> FastAPI:
     def preview(data: ContextPreview, p=Depends(principal)):
         authorize(p, "developer")
         with sessions() as db:
-            return context_api.preview(db, cfg, p, data)
+            return context_api.preview(db, active(), p, data)
 
     def verified_preview(data, p):
         authorize(p, "developer")
         with sessions() as db:
-            prepared = context_api.prepare_preview(db, cfg, p, data)
+            prepared = context_api.prepare_preview(db, active(), p, data)
         if prepared.preview["digest"] != data.context_digest:
             raise HTTPException(409, "外发预览已变化，请先重新预览。")
         return prepared
@@ -547,7 +573,7 @@ def create_app(config: Config | None = None) -> FastAPI:
         p=Depends(principal),
     ):
         authorize(p, "developer")
-        return lifecycle.submit(sessions, cfg, p, idempotency_key, data=data)
+        return lifecycle.submit(sessions, active(), p, idempotency_key, data=data)
 
     @app.post("/api/tasks/{tid}/cancel")
     def cancel(tid: str, data: Cancellation = Cancellation(), p=Depends(principal)):
@@ -563,7 +589,7 @@ def create_app(config: Config | None = None) -> FastAPI:
     ):
         authorize(p, "developer")
         return lifecycle.submit(
-            sessions, cfg, p, idempotency_key, retry_of=tid, confirm_remote=data.confirm_remote
+            sessions, active(), p, idempotency_key, retry_of=tid, confirm_remote=data.confirm_remote
         )
 
     @app.post("/api/tasks/{tid}/revise", status_code=202)
@@ -574,7 +600,7 @@ def create_app(config: Config | None = None) -> FastAPI:
         p=Depends(principal),
     ):
         authorize(p, "developer")
-        return lifecycle.submit(sessions, cfg, p, idempotency_key, data=data, revision_of=tid)
+        return lifecycle.submit(sessions, active(), p, idempotency_key, data=data, revision_of=tid)
 
     @app.get("/api/tasks/{tid}/revision/diff")
     def revision_diff(tid: str, p=Depends(principal)):
@@ -706,8 +732,10 @@ def create_app(config: Config | None = None) -> FastAPI:
             generate(), media_type="text/event-stream", headers={"X-Accel-Buffering": "no"}
         )
 
+    if local:
+        app.include_router(local.router(principal))
     app.include_router(build_router(cfg, sessions, principal))
-    app.include_router(inbox.build_router(cfg, sessions, principal))
+    app.include_router(inbox.build_router(local or cfg, sessions, principal))
     app.include_router(insights.build_router(cfg, sessions, principal))
     app.include_router(discussions.build_router(sessions, principal))
     app.include_router(derivations.build_router(sessions, principal))

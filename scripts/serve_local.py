@@ -36,7 +36,7 @@ def announce(port, *, browser):
         threading.Thread(target=webbrowser.open, args=(url,), daemon=True).start()
 
 
-def serve(listener, *, browser, factory="repomind.api:create_app"):
+def serve(listener, *, browser, factory="repomind.api:create_app", on_ready=None):
     # Imported only by the prepared interpreter, never during bootstrap.
     import uvicorn
 
@@ -44,6 +44,8 @@ def serve(listener, *, browser, factory="repomind.api:create_app"):
         async def startup(self, sockets=None):
             await super().startup(sockets=sockets)
             if self.started and not self.should_exit:
+                if on_ready is not None:
+                    on_ready(self)
                 announce(listener.getsockname()[1], browser=browser)
 
     cfg = uvicorn.Config(
@@ -70,7 +72,7 @@ def main():
     sys.path.insert(0, str(ROOT / "api"))
     os.environ.setdefault("REPOMIND_DATABASE", "sqlite:///.local/repomind.db")
     with bind_local(opts.port) as listener:
-        serve(listener, browser=not opts.no_browser)
+        serve(listener, browser=not opts.no_browser, factory="repomind.api:create_local_app")
 
 
 if __name__ == "__main__":

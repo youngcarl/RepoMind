@@ -6,6 +6,7 @@ import hashlib
 import json
 import os
 import re
+from collections.abc import Callable
 from dataclasses import dataclass, field
 from urllib.parse import urlsplit
 
@@ -186,6 +187,11 @@ class Config:
     gate_policy_json: str = field(default="", repr=False)
     workspace_call_limits: dict[str, int] = field(default_factory=dict, repr=False)
 
+    # Only the loopback factory supplies a revocable credential. A fresh
+    # non-secret revision binds previews to each enable, even for the same model.
+    local_revision: str = field(default="", kw_only=True, repr=False)
+    local_key: Callable[[Config], str] | None = field(default=None, kw_only=True, repr=False)
+
     # Not exposed by Config.load. Only the opt-in, isolated synthetic live check
     # can choose this path. Never downgrade missing production credentials.
     public_sample: bool = field(default=False, kw_only=True)
@@ -329,6 +335,8 @@ class Config:
         domain = CONTEXT_VERSION + (":public-sample" if self.public_sample else "")
         if self.official_sol:
             domain += ":team-sol-budget-v2"
+        if self.local_revision:
+            domain += ":desktop:" + self.local_revision
         return hashlib.sha256(
             json.dumps([domain, self.provider, self.base_url, self.model]).encode()
         ).hexdigest()

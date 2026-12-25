@@ -145,6 +145,15 @@
   background: #dfe3ff;
   border-radius: 5px;
 }
+.main-nav .model-entry span {
+  padding: 1px 7px;
+  color: var(--accent-hover);
+  background: var(--accent-soft);
+}
+.main-nav .model-entry [data-enabled='true'] {
+  color: #116a44;
+  background: #dcf5e9;
+}
 .main-nav kbd {
   font-family: inherit;
   color: var(--sub);

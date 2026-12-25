@@ -18,6 +18,21 @@ export type Session = {
   remote_enabled: boolean
   model: string | null
   verification_enabled: boolean
+  local_models?: boolean
+}
+
+export type LocalProvider = 'openai' | 'deepseek' | 'openrouter'
+export type ModelSettings = {
+  enabled: boolean
+  provider: LocalProvider
+  model: string
+  providers: { id: LocalProvider; label: string; base_url: string }[]
+  revision: string
+}
+export type ModelAccess = {
+  provider: LocalProvider
+  revision: string
+  api_key?: string
 }
 export type Repo = {
   id: string
@@ -539,6 +554,16 @@ export function createApi(auth: Auth, expire: () => void) {
       throw new ApiError(0, '服务未返回有效数据，请检查 API 配置。')
     return response.json()
   }
+  // Keep keys in same-origin POST bodies only. Never place them in query or mutation caches.
+  function localModel<T>(action: string, input: object, signal: AbortSignal) {
+    return json<T>('/local-model/' + action, {
+      method: 'POST',
+      mode: 'same-origin',
+      headers: { 'Content-Type': 'application/json', 'X-RepoMind-Local': '1' },
+      body: JSON.stringify(input),
+      signal,
+    })
+  }
   const enc = encodeURIComponent
   const pair = (base: string, head: string) => '?base=' + enc(base) + '&head=' + enc(head)
   function insightParams({ days, mode, repo_id }: InsightsFilter) {
@@ -560,6 +585,16 @@ export function createApi(auth: Auth, expire: () => void) {
   }
   return {
     session: (signal: AbortSignal) => json<Session>('/session', { signal }),
+    modelSettings: (signal: AbortSignal) =>
+      json<ModelSettings>('/local-model', { signal, mode: 'same-origin' }),
+    listModels: (input: ModelAccess, signal: AbortSignal) =>
+      localModel<{ models: string[] }>('models', input, signal),
+    testModel: (input: ModelAccess & { model: string }, signal: AbortSignal) =>
+      localModel<{ ok: true }>('test', input, signal),
+    enableModel: (input: ModelAccess & { model: string }, signal: AbortSignal) =>
+      localModel<ModelSettings>('enable', input, signal),
+    clearModel: (revision: string, signal: AbortSignal) =>
+      localModel<ModelSettings>('clear', { revision }, signal),
     quota: (signal: AbortSignal) => json<Quota>('/quota', { signal }),
     repos: (signal: AbortSignal) => json<Repo[]>('/repos', { signal }),
     repo: (id: string, signal: AbortSignal) => json<Repo>('/repos/' + enc(id), { signal }),

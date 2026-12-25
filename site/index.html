@@ -1,0 +1,297 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta
+      name="description"
+      content="RepoMind 开源代码评审工作台。把 AI 的代码改动、独立测试与评审意见放在一起，检查证据，再决定是否合并。"
+    />
+    <meta name="referrer" content="no-referrer" />
+    <title>RepoMind · 让每一份 AI 补丁都经得起验证</title>
+    <link rel="icon" href="mark.svg" />
+    <link rel="preload" as="image" href="lake.webp" />
+    <link rel="stylesheet" href="style.css" />
+    <script defer src="water.js"></script>
+    <script defer src="site.js"></script>
+  </head>
+  <body>
+    <svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+      <symbol id="down" viewBox="0 0 24 24"><path d="M12 3v12m-5-5 5 5 5-5M4 15v5h16v-5" /></symbol>
+      <symbol id="play" viewBox="0 0 24 24"><path d="M6 4v16l13-8z" fill="currentColor" /></symbol>
+      <symbol id="pause" viewBox="0 0 24 24"><path stroke-width="5" d="M7 5v14M17 5v14" /></symbol>
+      <symbol id="menuIcon" viewBox="0 0 24 24"><path d="M3 6h18M3 12h18M3 18h18" /></symbol>
+      <symbol id="searchIcon" viewBox="0 0 24 24">
+        <circle cx="10" cy="10" r="7" />
+        <path d="m15 15 6 6" />
+      </symbol>
+    </svg>
+    <header class="frame">
+      <a class="brand" href="#home"><img src="mark.svg" alt="" width="32" height="32" />RepoMind</a>
+      <nav id="nav">
+        <a href="#home" class="here" data-en="Overview">概览</a>
+        <a href="#review" data-en="Review">补丁评审</a>
+        <a href="#models" data-en="Models">模型接入</a>
+        <a href="#guide" data-en="Guide">使用指南</a>
+        <a href="#download" data-en="Download">下载</a>
+        <a href="https://github.com/youngcarl/RepoMind/releases" data-en="Updates">更新日志</a>
+      </nav>
+      <div class="right">
+        <button id="lang" type="button" aria-label="Switch language">EN</button>
+        <a class="github" href="https://github.com/youngcarl/RepoMind">GitHub ↗</a>
+        <button id="menu" aria-label="Menu" aria-controls="nav" aria-expanded="false"
+          ><svg><use href="#menuIcon" /></svg
+        ></button>
+      </div>
+    </header>
+    <main>
+      <section id="home">
+        <div class="frame stage">
+          <div class="sculpture"><canvas id="glass" aria-hidden="true"></canvas></div>
+          <div class="intro">
+            <a class="version" href="https://github.com/youngcarl/RepoMind/releases/tag/v1.1.67"
+              ><i></i>RepoMind　v1.1.67　↗</a
+            >
+            <h1
+              ><span data-en="AI wrote it.">AI 改完，</span><br /><span data-en="Ship it?"
+                >能合并吗？</span
+              ></h1
+            >
+            <p
+              ><span data-en="RepoMind puts code and evidence side by side."
+                >RepoMind 把代码改动和验证证据放在一起。</span
+              ><br /><span data-en="Check the diff, challenge the assumptions,"
+                >看源码、找反例、核对测试结果，</span
+              ><br /><span data-en="then decide what to merge."
+                >再决定这份补丁该通过，还是退回。</span
+              ></p
+            >
+            <div class="actions">
+              <a
+                class="pill dark"
+                href="https://github.com/youngcarl/RepoMind/releases/download/v1.1.67/RepoMind-Setup-1.1.67-x64.exe"
+                ><svg><use href="#down" /></svg><span data-en="Free download">免费下载</span></a
+              >
+              <a class="pill light" href="#review"
+                ><svg><use href="#play" /></svg><span data-en="See how">看个例子</span></a
+              >
+            </div>
+            <small data-en="Local workspace　·　Open source　·　Windows x64"
+              >本地工作台　·　免费开源　·　Windows x64</small
+            >
+          </div>
+          <button type="button" id="motion" aria-pressed="false"
+            ><svg><use href="#pause" /></svg><span>暂停动效</span></button
+          >
+        </div>
+      </section>
+      <div class="frame tools">
+        <a href="#models" data-provider="0"><img src="icons/openai.svg" alt="" />OpenAI</a>
+        <a href="#models" data-provider="1"><img src="icons/deepseek.svg" alt="" />DeepSeek</a>
+        <a href="#models" data-provider="2"><img src="icons/openrouter.svg" alt="" />OpenRouter</a>
+        <a href="https://github.com/youngcarl/RepoMind"><img src="icons/github.svg" alt="" />GitHub</a>
+        <a href="https://github.com/youngcarl/RepoMind#快速体验"
+          ><img src="icons/python.svg" alt="" />Python</a
+        >
+        <a href="https://github.com/youngcarl/RepoMind/blob/main/docs/deployment.md"
+          ><img src="icons/docker.svg" alt="" />Docker</a
+        >
+        <a class="more" href="#guide" data-en="Guide ↗">使用指南 ↗</a>
+      </div>
+      <section class="frame story" id="review">
+        <div class="lead">
+          <div class="kicker">01　/　PATCH REVIEW</div>
+          <h2
+            ><span data-en="All green.">自测全绿，</span><br /><span data-en="Still wrong?"
+              >就一定对吗？</span
+            ></h2
+          >
+          <p data-en="Sometimes the fix and its tests make the very same mistake."
+            >有时，写补丁和写测试的人，会犯同一个错误。</p
+          >
+          <p
+            data-en="Let an independent reviewer challenge the patch. See what passed, what failed, and what no one tested. You make the call."
+            >让独立评审器换个角度找反例。哪些行为没变，哪些测试没跑，哪些地方还得再看一眼，都摆在你面前。</p
+          >
+          <a class="arrow demo-link" href="../demo/index.html" data-en="Review a real patch ↗"
+            >亲自评审一份补丁 ↗</a
+          >
+          <small data-en="Click an image to enlarge it.">实际界面截图　·　点击图片查看原图</small>
+        </div>
+        <div class="cascade">
+          <article id="step1">
+            <div class="eyebrow"
+              ><b><img src="mark.svg" alt="" />RepoMind</b
+              ><span data-en="01　Source">01　定位改动</span></div
+            >
+            <h3 data-en="What changed, exactly?">满减规则，改了哪几行？</h3>
+            <p
+              data-en="Check the price unit, the threshold and the exception for refunds in the original code before approving a change."
+              >“满 200 元减 20 元，退款除外。”先回到原始代码，确认金额单位、折扣门槛和退款分支。</p
+            >
+            <button class="zoom"
+              ><img
+                src="overview.webp"
+                loading="lazy"
+                width="1032"
+                height="687"
+                alt="RepoMind · 源码与补丁"
+            /></button>
+            <a class="arrow" href="#step2" data-en="Check the evidence →">看看独立测试 →</a>
+          </article>
+          <article id="step2">
+            <div class="eyebrow"
+              ><b><img src="icons/github.svg" alt="" />Faker #1754</b
+              ><span data-en="02　Evidence">02　独立验证</span></div
+            >
+            <h3 data-en="Five draws. The same time?">为什么抽五次，时间都一样？</h3>
+            <p
+              data-en="Compare the original with two candidates. If a check already failed on the original, it is not evidence of a new regression."
+              >把原版和两份候选放在一起比较。原版就报错的检查，不能用来判定新补丁引入了回归。</p
+            >
+            <button class="zoom"
+              ><img
+                src="experience.jpg"
+                loading="lazy"
+                width="1280"
+                height="720"
+                alt="Patch Critic · 候选补丁对照"
+            /></button>
+            <a class="arrow demo-link" href="../demo/index.html" data-en="Choose a candidate →"
+              >试着做个决定 →</a
+            >
+          </article>
+          <article id="step3">
+            <div class="eyebrow"
+              ><b><img src="mark.svg" alt="" />RepoMind</b
+              ><span data-en="03　Decision">03　人工评审</span></div
+            >
+            <h3 data-en="You decide what ships.">最后一步，由你决定。</h3>
+            <p
+              data-en="Discuss a line, request changes or approve the patch. Export the diff and verification records for offline review."
+              >针对具体代码行讨论，写下意见，通过或退回。审批后下载变更包，离线也能核对补丁和验证记录。</p
+            >
+            <button class="zoom"
+              ><img src="review.webp" loading="lazy" width="1032" height="687" alt="RepoMind · 独立评审"
+            /></button>
+            <a class="arrow" href="#models" data-en="Connect a model →">接入自己的模型 →</a>
+          </article>
+        </div>
+      </section>
+      <section id="models">
+        <div class="frame model-inner">
+          <div class="kicker">02　/　MODEL CONNECTION</div>
+          <h2 data-en="Bring your own model.">用你自己的模型。</h2>
+          <p
+            data-en="Pick a provider for setup instructions. Your API key belongs in the desktop app, never on this site."
+            >选一个服务商，看看怎么接入。密钥只在电脑上的工作台里填写，官网不接收密钥。</p
+          >
+          <div class="connect">
+            <div class="choices">
+              <button data-provider="0" aria-pressed="true"
+                ><img src="icons/openai.svg" alt="" />OpenAI</button
+              >
+              <button data-provider="1" aria-pressed="false"
+                ><img src="icons/deepseek.svg" alt="" />DeepSeek</button
+              >
+              <button data-provider="2" aria-pressed="false"
+                ><img src="icons/openrouter.svg" alt="" />OpenRouter</button
+              >
+            </div>
+            <div class="route" aria-hidden="true"
+              ><div><img id="modelIcon" src="icons/openai.svg" alt="" /></div><i></i
+              ><div><img src="mark.svg" alt="" /></div><i></i
+              ><div
+                ><svg viewBox="0 0 24 24">
+                  <path d="M3 4h18v13H3zM8 21h8m-4-4v4m-4-11 3 3 5-6" /></svg></div
+            ></div>
+            <div class="connect-info" aria-live="polite">
+              <h3 id="providerTitle">OpenAI</h3>
+              <p id="providerCopy"></p>
+              <details
+                ><summary data-en="Setup instructions">查看操作步骤</summary>
+                <ol
+                  ><li data-en="Open Model settings, select the provider, and enter your own API key."
+                    >在本机工作台打开「模型设置」，选择服务商并填入自己的 API 密钥。</li
+                  >
+                  <li
+                    data-en="Fetch models, or type a model ID. Test connection sends a small message and may incur a charge."
+                    >点击「获取模型列表」或手动输入模型
+                    ID。「测试连接」会发送一条简短请求，可能产生费用。</li
+                  >
+                  <li
+                    data-en="Enable the model. Preview and confirm the repository context before submitting an online task."
+                    >启用模型后，新建在线任务，预览并确认允许发送的代码范围。</li
+                  ></ol
+                >
+              </details>
+            </div>
+          </div>
+        </div>
+      </section>
+      <section id="guide" class="frame guide">
+        <div>
+          <div class="kicker">03　/　QUICK START</div>
+          <h2 data-en="Where do I start?">第一次用，怎么开始？</h2>
+          <p data-en="Try a review without signing in. To use your own model, download the app."
+            >只想看看效果？先试免登录演示。想用自己的模型处理任务，再安装桌面版。</p
+          >
+          <a class="arrow demo-link" href="../demo/index.html" data-en="Open the demo ↗"
+            >打开互动演示 ↗</a
+          >
+        </div>
+        <div class="questions">
+          <label
+            ><svg><use href="#searchIcon" /></svg
+            ><input type="search" id="query" aria-label="搜索帮助" placeholder="搜一搜安装、密钥或测试"
+          /></label>
+          <div id="answers"></div>
+          <small id="hits" aria-live="polite"></small>
+        </div>
+      </section>
+      <section id="download" class="frame download">
+        <div class="kicker">04　/　DOWNLOAD</div>
+        <h2 data-en="Get RepoMind">下载 RepoMind</h2>
+        <p data-en="Windows x64 · v1.1.67 · Includes Python and the web interface."
+          >Windows x64　·　v1.1.67　·　内含 Python 运行环境和前端，无需另装 Node.js</p
+        >
+        <div class="actions">
+          <a
+            class="pill dark"
+            href="https://github.com/youngcarl/RepoMind/releases/download/v1.1.67/RepoMind-Setup-1.1.67-x64.exe"
+            ><svg><use href="#down" /></svg><span data-en="Windows installer">下载安装包</span></a
+          >
+          <a
+            class="pill light"
+            href="https://github.com/youngcarl/RepoMind/releases/tag/v1.1.67"
+            data-en="Release notes ↗"
+            >版本说明与校验值 ↗</a
+          >
+        </div>
+      </section>
+    </main>
+    <footer class="frame">
+      <div
+        ><a href="#home" class="brand"><img src="mark.svg" width="30" height="30" alt="" />RepoMind</a
+        ><small data-en="AI code review & delivery">AI 代码评审与交付</small></div
+      >
+      <div
+        ><b data-en="Product">产品</b><a href="#download" data-en="Downloads">软件下载</a
+        ><a href="#models" data-en="Models">模型设置</a></div
+      >
+      <div
+        ><b data-en="Resources">资源</b><a href="#guide" data-en="Quick start">使用指南</a
+        ><a
+          href="https://github.com/youngcarl/RepoMind/blob/main/docs/sol100-v12.md"
+          data-en="Benchmarks"
+          >评测说明</a
+        ></div
+      >
+      <div
+        ><b data-en="Community">社区</b><a href="https://github.com/youngcarl/RepoMind">GitHub ↗</a
+        ><a href="https://github.com/youngcarl/RepoMind/issues" data-en="Feedback ↗">问题反馈 ↗</a></div
+      >
+    </footer>
+    <dialog id="lightbox"><button aria-label="关闭 / Close">×</button><img alt="" /></dialog>
+  </body>
+</html>

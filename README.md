@@ -1,5 +1,7 @@
 # RepoMind · 这份 AI 补丁，该合并吗？
 
+**[Windows x64 安装包](https://github.com/youngcarl/RepoMind/releases/download/v1.1.67/RepoMind-Setup-1.1.67-x64.exe)**　·　[产品官网](http://193.112.179.154/repomind/site/)　·　[全部版本与 SHA-256](https://github.com/youngcarl/RepoMind/releases/latest)
+
 **[打开免登录互动演示](http://193.112.179.154/repomind/)**　·　[评审实验与局限](docs/sol100-v12.md)　·　[本地启动](docs/local-start.md)　·　[交付包复核](docs/handoff-check.md)
 
 RepoMind 是一款面向开发团队的 AI 代码评审助手。它把需求定位到源码行，生成候选补丁，再用独立测试寻找反例，让评审者看到改了什么、哪些行为已验证、哪些风险仍未排除。通过评审后，可导出带证据的变更包，离线复核。
@@ -29,6 +31,17 @@ RepoMind 是一款面向开发团队的 AI 代码评审助手。它把需求定�
 
 ### 快速体验
 
+- **Windows 安装版**：下载 [RepoMind v1.1.67](https://github.com/youngcarl/RepoMind/releases/download/v1.1.67/RepoMind-Setup-1.1.67-x64.exe)，运行后从开始菜单打开 RepoMind。无需管理员权限，不用另装 Python 或 Node.js。安装程序尚未进行代码签名；可对照 [SHA256SUMS.txt](https://github.com/youngcarl/RepoMind/releases/download/v1.1.67/SHA256SUMS.txt) 核验文件。[构建与卸载说明](packaging/windows/README.md)
+- **用自己的模型**：左栏 **模型设置** → 选择 OpenAI / DeepSeek / OpenRouter → 填密钥 → **获取模型列表** 或手填模型 ID → **测试连接** → **启用模型**。测试只发一条简短请求，可能计费。密钥只保留在本机服务内存中，服务退出或停用后清除。在线任务单独预览并确认外发范围。[设置和排错](docs/local-start.md#在界面里连接模型)
+
+<details>
+<summary>查看模型设置界面（测试数据，非真实服务商回包）</summary>
+
+![模型列表与连接测试](docs/showcase/model-settings.jpg)
+
+</details>
+
+
 - **免安装**：双击 `demo/index.html`，无需网络。互动案例来自 v1.1.66 的固定题集。
 - **完整工作台**：Python 3.12、Node.js 22.13+ 和 npm 就绪后，运行 `python scripts/start.py`。浏览器打开 [127.0.0.1:8765](http://127.0.0.1:8765/)。首次安装依赖需要网络。演示使用固定提案，检索、差异生成、检查和评审实际执行。
 - **技术栈**：React 19、TypeScript、Vite、TanStack Query；FastAPI、Pydantic、LangGraph、SQLAlchemy；本地 SQLite，团队版 PostgreSQL，隔离测试使用 Docker。
@@ -42,7 +55,9 @@ RepoMind 是一款面向开发团队的 AI 代码评审助手。它把需求定�
 
 ## 使用手册
 
-**v1.1.66** · [Patch Critic 闭环：首轮 75/100，首次编辑 69/100，历史错补丁识别 4/20](docs/sol100-v12.md) · [竞争需求与补丁复核：首轮 70/100，独立补测 5/5](docs/sol100-v11.md) · [独立测试裁判与真实行为校准：首轮 74/100，历史错补丁识别 5/20](docs/sol100-v10.md) · [跨模块契约与旧错题回放：72/100](docs/sol100-v9.md) · [独立测试 Agent、变异与差分验证：100 题首轮 70/100](docs/sol100-v8.md) · [可执行测试、并行候选与 100 题首轮对比](docs/sol100-v7.md) · [补丁筛选与 100 题同题复测](docs/sol100-v6.md) · [语义规划与 100 题首轮对比](docs/sol100-v5.md) · [推理预算与 100 题盲测](docs/sol100.md) · [同一批 50 题的首轮对照与失败复盘](docs/sol50-v2.md) · [GPT-6.2 Sol：50 道 GitHub 真实问题与失败复测](docs/sol50.md) · [OpenAI 六题实测、同模型对照与独立修复](docs/oss-results.md) · [GitHub 真实问题评测](docs/oss-benchmark.md) · [真实模型端到端验收](docs/live-acceptance.md) · [50 个迭代与升级检查](docs/releases-1.1.md) · [外部补丁送审](docs/external-ui.md) · [接入 CI](docs/change-gate.md)
+**v1.1.67** · [Windows 安装与模型接入](docs/local-start.md) · [官网源码](site)
+
+**历史评测 v1.1.66** · [Patch Critic 闭环：首轮 75/100，首次编辑 69/100，历史错补丁识别 4/20](docs/sol100-v12.md) · [竞争需求与补丁复核：首轮 70/100，独立补测 5/5](docs/sol100-v11.md) · [独立测试裁判与真实行为校准：首轮 74/100，历史错补丁识别 5/20](docs/sol100-v10.md) · [跨模块契约与旧错题回放：72/100](docs/sol100-v9.md) · [独立测试 Agent、变异与差分验证：100 题首轮 70/100](docs/sol100-v8.md) · [可执行测试、并行候选与 100 题首轮对比](docs/sol100-v7.md) · [补丁筛选与 100 题同题复测](docs/sol100-v6.md) · [语义规划与 100 题首轮对比](docs/sol100-v5.md) · [推理预算与 100 题盲测](docs/sol100.md) · [同一批 50 题的首轮对照与失败复盘](docs/sol50-v2.md) · [GPT-6.2 Sol：50 道 GitHub 真实问题与失败复测](docs/sol50.md) · [OpenAI 六题实测、同模型对照与独立修复](docs/oss-results.md) · [GitHub 真实问题评测](docs/oss-benchmark.md) · [真实模型端到端验收](docs/live-acceptance.md) · [50 个迭代与升级检查](docs/releases-1.1.md) · [外部补丁送审](docs/external-ui.md) · [接入 CI](docs/change-gate.md)
 
 已在 Cursor、Claude Code 或其他工具改完代码？选中同一基线，用 **导入补丁 → 填入示例 → 预览补丁** 体验静态风险检查、独立评审和离线复核，或[导出自己的 Git 差异](docs/external-diff.md)。来源由提交人声明，导入过程不请求模型、不运行补丁代码。
 
@@ -54,7 +69,7 @@ RepoMind 是一款面向开发团队的 AI 代码评审助手。它把需求定�
 
 RepoMind 针对一个具体问题：大模型可以写出看似合理的代码，但开发者还需要知道它读了什么、改了哪里、哪些检查真的跑过。这里将需求、代码快照、引用、补丁、验证和评审意见绑定到同一个任务。审批后的交付包可以用 [Python 标准库离线复核](docs/handoff-check.md)，无需解压、启动服务或执行包内代码。
 
-**不是直接操作仓库的机器人。** 目前支持修改已有文件，不在原工作树写代码，不自动推送或发起 PR。默认演示使用固定提案，不调用模型；自定义需求只在团队模式下发送至配置的远程 API。无本地模型、向量库或 GPU 依赖。
+**不是直接操作仓库的机器人。** 目前支持修改已有文件，不在原工作树写代码，不自动推送或发起 PR。默认演示使用固定提案，不调用模型；本机工作台与团队模式均可启用远程 API，任务需预览并确认后才外发。无本地模型、向量库或 GPU 依赖。
 
 **[试算编辑预算](docs/rehearsal.md)** 可在授权前检查点名函数是否会被截断。用同一批候选文件比较最多 720 种顺序，标出哪些文件会挤占窗口，并[提前识别转义后可能超限的编辑请求](docs/payload.md)。试算不替模型做决定。实际超限时可查看[哪一步被拦截、超出多少、此前登记过几次](docs/budget-stop.md)，再[带回排除项和固定文件，调整范围新建](docs/rescope.md)。
 
@@ -68,7 +83,7 @@ RepoMind 针对一个具体问题：大模型可以写出看似合理的代码�
 
 ## 先跑起来
 
-Windows，使用 Python 3.12。解压发布包后双击 **RepoMind.cmd**，或在项目根目录运行：
+**源码和 ZIP 版**：Windows，使用 Python 3.12。解压发布包后双击 **RepoMind.cmd**，或在项目根目录运行：
 
 ```powershell
 python scripts/start.py
@@ -172,8 +187,8 @@ flowchart LR
     G --> S[证据检索]
     S --> P[规划选文件]
     P --> D[生成精确替换]
-    P -.团队模式.-> L[远程模型 API]
-    D -.团队模式.-> L
+    P -.已启用模型.-> L[远程模型 API]
+    D -.已启用模型.-> L
     D --> V[匹配与校验]
     V -->|最多纠正一次| D
     V -->|状态和过程事件| DB

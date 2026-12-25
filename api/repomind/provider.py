@@ -1,5 +1,6 @@
 """Small non-streaming remote client. Never log prompts, credentials, model reasoning or error bodies."""
 
+import json
 import logging
 import time
 from collections.abc import Callable
@@ -158,6 +159,15 @@ def structured_format(schema):
     }
 
 
+def local_chat_options(provider: str, limit: int):
+    """Use the same output knobs for the minimal test and desktop task calls."""
+    if provider == "openai":
+        return {"max_completion_tokens": limit, "store": False}
+    if provider == "deepseek":
+        return {"max_tokens": limit, "thinking": {"type": "disabled"}}
+    return {"max_tokens": limit}
+
+
 class Remote:
     def __init__(self, cfg: Config, on_usage: Callable[[dict], None], transport=None):
         self.cfg = cfg
@@ -233,6 +243,10 @@ class Remote:
         else:
             url = c.base_url + "/chat/completions"
             headers = {} if c.public_sample else {"Authorization": f"Bearer {c.key}"}
+            if c.local_key:
+                headers = {"Accept-Encoding": "identity"}
+                if not c.official_sol:
+                    body.update(local_chat_options(c.provider, body.pop("max_tokens")))
             if c.oss_benchmark or c.official_sol:
                 body["store"] = False
                 if c.model in {"gpt-5.4", "gpt-6.2-sol"}:
@@ -319,6 +333,8 @@ class Remote:
                 if blocks:
                     system = sample_blocks.SYSTEM
             chat.insert(0, {"role": "system", "content": system})
+        if c.local_key:
+            c.local_key(c)  # Do not register another call on a revoked route.
         self.usage["calls"] += 1
         self.on_usage(self.usage.copy())
         try:
@@ -339,7 +355,16 @@ class Remote:
                 follow_redirects=False,
                 trust_env=False,
             ) as cli:
+                if c.local_key:
+                    key = c.local_key(c)
+                    headers["Authorization"] = f"Bearer {key}"
                 with cli.stream("POST", url, json=body, headers=headers) as response:
+                    if (
+                        c.local_key
+                        and response.headers.get("content-encoding", "identity").lower()
+                        != "identity"
+                    ):
+                        raise ProviderError(provider_reply.PROTOCOL)
                     if c.public_sample:
                         logging.getLogger("repomind.acceptance").info(
                             "HTTP %d; retry_after=%s; retry_blocked=%s",
@@ -386,6 +411,9 @@ class Remote:
                     if blocks
                     else provider_reply.answer(data, anthropic)
                 )
+                # Compare JSON-escaped strings too: repr() doubles backslashes.
+                if c.local_key and json.dumps(key)[1:-1] in json.dumps(answer):
+                    raise ProviderError(provider_reply.PROTOCOL)
                 result = schema.model_validate(answer)
                 if receipt is not None:
                     receipt["status"] = "complete"

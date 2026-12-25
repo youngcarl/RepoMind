@@ -17,6 +17,7 @@ import {
   PanelLeft,
   Plus,
   Search,
+  Settings2,
   Trophy,
   UserRound,
   X,
@@ -49,6 +50,19 @@ const InboxView = lazy(() => import('./InboxView').then((m) => ({ default: m.Inb
 const InsightsView = lazy(() => import('./InsightsView').then((m) => ({ default: m.InsightsView })))
 const CompareView = lazy(() => import('./CompareView').then((m) => ({ default: m.CompareView })))
 const DecisionLab = lazy(() => import('./DecisionLab').then((m) => ({ default: m.DecisionLab })))
+
+const ModelPanel = lazy(() => import('./ModelSettings'))
+
+function ModelDialog({ close }: { close: () => void }) {
+  const [writing, setWriting] = useState(false)
+  return (
+    <Dialog title="模型设置" close={close} busy={writing}>
+      <Feature>
+        <ModelPanel close={close} setWriting={setWriting} />
+      </Feature>
+    </Dialog>
+  )
+}
 
 const SearchBox = lazy(() => import('./SearchBox').then((m) => ({ default: m.SearchBox })))
 function SearchDialog(props: ComponentProps<typeof SearchBox>) {
@@ -130,6 +144,8 @@ type Modal =
   | 'search'
   | 'intake'
   | 'compose'
+  | 'models'
+  | 'configure-task'
   | 'context'
   | 'quota'
   | 'account'
@@ -294,6 +310,7 @@ function Workspace({ session, change, reviewAfterSwap }: WorkProps) {
             ? 'tasks'
             : 'task'
   const canCreate = session.role === 'developer'
+  const configureModels = canCreate && session.local_models === true
   const reviewTarget = useRef<string | undefined>(undefined)
   useEffect(() => {
     if (modal !== 'review') {
@@ -468,6 +485,23 @@ function Workspace({ session, change, reviewAfterSwap }: WorkProps) {
           </button>
         )}
         <nav className="main-nav" aria-label="主导航">
+          {configureModels && (
+            <button
+              className="model-entry"
+              type="button"
+              aria-label="模型设置"
+              aria-describedby="model-entry-state"
+              aria-haspopup="dialog"
+              title={session.remote_enabled ? '当前模型：' + session.model : '连接模型，启用远程 Agent'}
+              onClick={() => open('models')}
+            >
+              <Settings2 size={17} />
+              模型设置
+              <span id="model-entry-state" data-enabled={session.remote_enabled}>
+                {session.remote_enabled ? '已启用' : '未启用'}
+              </span>
+            </button>
+          )}
           {canCreate && repo && (
             <button onClick={() => open('intake')}>
               <FileDiff size={17} />
@@ -620,7 +654,7 @@ function Workspace({ session, change, reviewAfterSwap }: WorkProps) {
               </button>
               <button className="environment" onClick={() => open('guide')}>
                 <FlaskConical size={13} />
-                演示空间
+                {configureModels ? '本机空间' : '演示空间'}
               </button>
             </div>
           )}
@@ -827,8 +861,12 @@ function Workspace({ session, change, reviewAfterSwap }: WorkProps) {
           done={ready}
         />
       )}
+      {configureModels && (modal === 'models' || modal === 'configure-task') && (
+        <ModelDialog close={modal === 'configure-task' && repo ? () => open('compose') : close} />
+      )}
       {modal === 'compose' && canCreate && repo && (
         <Composer
+          configure={configureModels ? () => open('configure-task') : undefined}
           key={repo.id + ':' + repo.revision}
           repo={repo}
           session={session}

@@ -156,6 +156,34 @@ dialog::backdrop {
   color: var(--accent);
   background: #f4f5ff;
 }
+.model-shortcut {
+  display: flex;
+  gap: 8px 14px;
+  align-items: center;
+  flex-wrap: wrap;
+  color: var(--text);
+  border: 1px solid #dce0fc;
+  border-radius: 9px;
+  background: #f5f6ff;
+  padding: 12px;
+  font-size: 13px;
+}
+.model-shortcut span {
+  flex: 1 1 220px;
+}
+.model-shortcut .link {
+  font-weight: 600;
+}
+.model-current {
+  margin-top: -8px;
+  font-size: 13px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.model-current b {
+  color: var(--text);
+  font-weight: 550;
+}
 .consent {
   display: flex;
   align-items: start;

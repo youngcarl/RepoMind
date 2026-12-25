@@ -156,18 +156,24 @@ export function Composer({
   session,
   done,
   close,
+  configure,
   revision,
   rescope,
 }: {
   repo: Repo
   session: Session
   done: (task: Task) => void
+  configure?: () => void
   revision?: RevisionDraft
   rescope?: ScopeDraft
 } & Close) {
   const api = useApi()
   const draft = revision ?? rescope
-  const [mode, setMode] = useState<SubmitTask['mode']>(repo.sample && !draft ? 'demo' : 'remote')
+  const localReady = session.local_models && session.remote_enabled
+  // The session notification can arrive just after returning from model setup.
+  // Follow the current default until the user explicitly chooses a mode.
+  const [choice, setMode] = useState<SubmitTask['mode']>()
+  const mode = choice ?? (repo.sample && !draft && !localReady ? 'demo' : 'remote')
   const [prompt, setPrompt] = useState(draft?.parent.prompt ?? '')
   const [excluded, setExcluded] = useState<string[]>(draft?.excluded ?? [])
   const [pinned, setPinned] = useState<string[]>(draft?.pinned ?? [])
@@ -371,6 +377,25 @@ export function Composer({
             </button>
           </div>
         )}
+        {configure && !session.remote_enabled && (
+          <div className="model-shortcut">
+            <span>连接模型后，可让远程 Agent 按你的需求生成补丁。</span>
+            <button
+              type="button"
+              className="link"
+              aria-haspopup="dialog"
+              disabled={submit.isPending}
+              onClick={configure}
+            >
+              设置模型 <ArrowRight size={14} />
+            </button>
+          </div>
+        )}
+        {remote && localReady && (
+          <p className="model-current">
+            本次会话使用 <b>{session.model}</b>
+          </p>
+        )}
         {remote && session.remote_enabled ? (
           <>
             <label className="field">
@@ -445,7 +470,11 @@ export function Composer({
                     disabled={submit.isPending}
                   />
                   <span>
-                    我同意按以上范围将任务描述及相关源码发送至远程模型 <b>{scope.model}</b>
+                    我同意按以上范围将任务描述及相关源码发送至远程模型{' '}
+                    <b>
+                      {localReady && scope.provider + ' / '}
+                      {scope.model}
+                    </b>
                     ，可能产生费用。
                   </span>
                 </label>
@@ -481,9 +510,11 @@ export function Composer({
             )}
           </>
         ) : remote ? (
-          <p className="warning">
-            当前服务未启用远程模型。可浏览和搜索本仓库，或切换至示例仓库回放任务。
-          </p>
+          !configure && (
+            <p className="warning">
+              当前服务未启用远程模型。可浏览和搜索本仓库，或切换至示例仓库回放任务。
+            </p>
+          )
         ) : (
           <>
             <label className="field">
@@ -491,7 +522,8 @@ export function Composer({
               <textarea rows={3} readOnly value={example} />
             </label>
             <p className="hint">
-              回放固定的示例流程，不调用模型。{!session.remote_enabled && '当前服务未启用远程 Agent。'}
+              回放固定的示例流程，不调用模型。
+              {!configure && !session.remote_enabled && '当前服务未启用远程 Agent。'}
             </p>
           </>
         )}
@@ -741,7 +773,9 @@ export function Guide({
             ? '远程任务可排除目录或文件。预览外发内容并确认后，才会发送相关源码至 ' +
               (session.model || '模型 API') +
               '。'
-            : '当前未启用远程模型。'}
+            : session.local_models
+              ? '在左侧「模型设置」中选择服务商，填写 API 密钥和模型 ID，点击「启用模型」。配置仅保留到本机服务退出。'
+              : '当前未启用远程模型。'}
         </p>
         <h3>03 · 检查并评审</h3>
         <p>
