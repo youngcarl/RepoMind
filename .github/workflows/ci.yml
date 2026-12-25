@@ -1,0 +1,141 @@
+name: RepoMind checks
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: repomind-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  backend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: runner
+          POSTGRES_DB: repomind_test
+          POSTGRES_PASSWORD: ci-${{ github.run_id }}-${{ github.run_attempt }}
+        ports:
+          - 127.0.0.1:5432:5432
+        options: >-
+          --health-cmd "pg_isready -U runner -d repomind_test"
+          --health-interval 5s --health-timeout 4s --health-retries 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+          cache: pip
+          cache-dependency-path: api/requirements.lock
+      - name: Compare synthetic snapshots without installed packages
+        run: |
+          python -I -S scripts/sample.py --pair
+          python -I -S scripts/dependency_sample.py --out-dir release
+          python -I -S scripts/compare_snapshots.py release/orbit-shop.zip release/orbit-shop-v2.zip --out release/compare-ci.zip
+      - name: Reconstruct a reviewed change with only the standard library
+        run: |
+          python -I -S scripts/sample.py --handoff release/orbit-handoff.zip
+          python -I -S scripts/sample.py --drift release/orbit-shop-drift.zip
+          python -I -S scripts/verify_handoff.py release/orbit-handoff.zip --target release/orbit-shop-drift.zip --expect-target d7013173275e9a6ff1fbe72ab1dac10f64eb7ccdb469439951489b66bd75dac6 --json
+          python -I -S scripts/verify_handoff.py release/orbit-handoff.zip --json --expect-base a255fa8f3f09884d63b334014987493e98d68c0174c32b75f6862a390f1f7e49 --expect-result 94fe7ed64fbb641ec7f3b051a9c86dcafb2a18b486eaf0f1c3a3ae57343a17fb
+      - run: python -m pip install -r api/requirements.lock
+      - run: python -m pip check
+      - run: ruff check api scripts
+      - run: ruff format --check api scripts
+      - name: Verify intake contracts and blocker controls without external providers
+        run: |
+          python -I scripts/check_compatibility.py
+          python -I scripts/change_gate.py --self-test
+      - name: Preload trusted test image
+        run: docker pull python:3.12-slim-bookworm
+      - name: Unit, PostgreSQL concurrency and isolated sample tests
+        env:
+          REPOMIND_TEST_PG: postgresql+psycopg://runner:ci-${{ github.run_id }}-${{ github.run_attempt }}@127.0.0.1:5432/repomind_test
+          REPOMIND_VERIFY_SAMPLE: '1'
+          REPOMIND_TEST_IMAGE: python:3.12-slim-bookworm
+        run: python -m pytest -q
+      - name: Reject ambiguous model replies and reconcile mock usage
+        run: python -I scripts/check_replies.py
+      - name: Compare test preservation signals on fixed mutations and controls
+        run: python -I scripts/check_test_changes.py
+      - name: Compare existing Python calls with both proposal signatures
+        run: python -I scripts/check_call_impact.py
+      - name: Validate edit budget alternatives against native allocator
+        run: python -I scripts/check_rehearsal.py
+      - name: Verify escaped edit payload costs and alternative order
+        run: python -I scripts/check_payload.py
+      - name: Frozen retrieval sets, per-target regression gate and offline report
+        run: |
+          python scripts/eval_retrieval.py
+          python -I scripts/check_portfolio.py
+          python scripts/check_ranking.py
+          python scripts/eval_ranking.py --out-dir release
+          cmp web/public/retrieval-lab.html release/retrieval-lab.html
+          python scripts/eval_identifier.py --out-dir release
+          cmp web/public/identifier-lab.html release/identifier-lab.html
+      - name: Reproduce the offline agent report from fixed responses and hidden tests
+        env:
+          REPOMIND_VERIFY_SAMPLE: '1'
+          REPOMIND_TEST_IMAGE: python:3.12-slim-bookworm
+        run: |
+          python scripts/eval_agent.py --oracle --out-dir release
+          cmp web/public/agentbench-openai.html release/agentbench-openai.html
+      - name: Reproduce the blind review exercises and recheck all hidden-test counts
+        env:
+          REPOMIND_VERIFY_SAMPLE: '1'
+          REPOMIND_TEST_IMAGE: python:3.12-slim-bookworm
+        run: python -I scripts/decision_lab.py --adapter anthropic --oracle
+
+  frontend:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: npm test
+      - run: npm run build
+      - name: Check entry and deferred chunks against offline budgets
+        run: python3 -I -S ../scripts/check_delivery.py
+
+  stack:
+    needs: [backend, frontend]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Build and smoke-test the isolated demo stack
+        run: |
+          set -euo pipefail
+          export COMPOSE_PROJECT_NAME="repomind-ci-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
+          export REPOMIND_PG_PASSWORD="$(openssl rand -hex 32)"
+          docker compose config -q
+          trap 'docker compose down --volumes --timeout 5' EXIT
+          docker compose up --build --detach --wait --wait-timeout 150
+          curl -fsS http://127.0.0.1:8765/api/health
+          curl -fsS http://127.0.0.1:8765/api/insights | python -c 'import json, sys; m=json.load(sys.stdin); assert m["total"] == 1 and m["mode"] == "demo" and m["usage"]["calls"] == 0'
+          curl -fsS http://127.0.0.1:8765/api/insights/report -o /tmp/repomind-report.html
+          grep -q '运行观测报告' /tmp/repomind-report.html
+          curl -fsS http://127.0.0.1:8765/ | grep -q 'id="root"'
+          curl -fsS http://127.0.0.1:8765/agentbench-openai.html | cmp - web/public/agentbench-openai.html
+          curl -fsS http://127.0.0.1:8765/retrieval-lab.html | cmp - web/public/retrieval-lab.html
+          curl -fsS http://127.0.0.1:8765/identifier-lab.html | cmp - web/public/identifier-lab.html

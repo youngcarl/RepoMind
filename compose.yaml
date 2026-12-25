@@ -1,0 +1,110 @@
+# Docker Compose v2.23.1+ (inline configs). Only the UI/API binds to the host.
+x-runtime: &runtime
+  build:
+    context: .
+  init: true
+  read_only: true
+  tmpfs:
+    - /tmp:rw,noexec,nosuid,nodev,size=64m,mode=1777
+  cap_drop: [ALL]
+  security_opt: ["no-new-privileges:true"]
+  restart: "on-failure:3"
+  networks: [default, storage]
+
+x-shared: &shared
+  REPOMIND_DATABASE: "postgresql+psycopg://repomind:${REPOMIND_PG_PASSWORD:?Set REPOMIND_PG_PASSWORD to a random URL-safe value}@db:5432/repomind"
+  REPOMIND_EMBEDDED: "0"
+  REPOMIND_VERIFY_SAMPLE: "0"
+  REPOMIND_DEMO: "${REPOMIND_DEMO:-1}"
+  REPOMIND_PROVIDER: "${REPOMIND_PROVIDER:-off}"
+  REPOMIND_BASE_URL: "${REPOMIND_BASE_URL:-}"
+  REPOMIND_MODEL: "${REPOMIND_MODEL:-}"
+  REPOMIND_SOL_EXCERPTS: "${REPOMIND_SOL_EXCERPTS:-0}"
+  REPOMIND_SOL_SEMANTIC: "${REPOMIND_SOL_SEMANTIC:-0}"
+  REPOMIND_SOL_SCREEN: "${REPOMIND_SOL_SCREEN:-0}"
+  REPOMIND_DAILY_CALLS: "${REPOMIND_DAILY_CALLS:-}"
+  REPOMIND_WORKSPACE_LIMITS: "${REPOMIND_WORKSPACE_LIMITS:-}"
+
+services:
+  db:
+    image: postgres:17-alpine
+    networks: [storage]
+    environment:
+      POSTGRES_DB: repomind
+      REPOMIND_PG_PASSWORD: "${REPOMIND_PG_PASSWORD:?Set REPOMIND_PG_PASSWORD}"
+    # Never hand the cluster administrator password to the app. Local maintenance uses
+    # the Unix socket inside db; bootstrap SQL creates a separate non-superuser login.
+    entrypoint:
+      - /bin/sh
+      - -ec
+      - |
+        export POSTGRES_PASSWORD="$$(head -c 32 /dev/urandom | base64)"
+        exec docker-entrypoint.sh postgres
+    configs:
+      - source: init_app_role
+        target: /docker-entrypoint-initdb.d/01-repomind.sql
+    volumes:
+      - data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "PGPASSWORD=$$REPOMIND_PG_PASSWORD psql -h 127.0.0.1 -U repomind -d repomind -Atc 'SELECT 1' >/dev/null"]
+      interval: 5s
+      timeout: 4s
+      retries: 15
+      start_period: 10s
+    restart: "on-failure:3"
+
+  api:
+    <<: *runtime
+    environment:
+      <<: *shared
+      REPOMIND_GATE_POLICY: "${REPOMIND_GATE_POLICY:-}"
+      REPOMIND_KEYS: "${REPOMIND_KEYS:-}"
+    ports:
+      - "127.0.0.1:${REPOMIND_PORT:-8765}:8765"
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8765/api/health', timeout=4).close()"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 15s
+
+  worker:
+    <<: *runtime
+    command: ["python", "-m", "repomind.worker"]
+    environment:
+      <<: *shared
+      REPOMIND_API_KEY: "${REPOMIND_API_KEY:-}"
+      REPOMIND_BEARER: "${REPOMIND_BEARER:-0}"
+    depends_on:
+      api:
+        condition: service_healthy
+    healthcheck:
+      test:
+        - CMD
+        - python
+        - -c
+        - >-
+          import os, psycopg;
+          c = psycopg.connect(os.environ['REPOMIND_DATABASE'].replace('+psycopg', '', 1), connect_timeout=3);
+          c.execute('SELECT 1 FROM tasks LIMIT 0'); c.close()
+      interval: 30s
+      timeout: 5s
+      retries: 3
+
+networks:
+  storage:
+    internal: true
+
+volumes:
+  data:
+
+configs:
+  init_app_role:
+    content: |
+      \getenv app_password REPOMIND_PG_PASSWORD
+      CREATE ROLE repomind LOGIN NOSUPERUSER NOCREATEDB NOCREATEROLE PASSWORD :'app_password';
+      GRANT CONNECT ON DATABASE repomind TO repomind;
+      GRANT USAGE, CREATE ON SCHEMA public TO repomind;

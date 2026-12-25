@@ -1,0 +1,168 @@
+dialog.large:has(.test-audit) {
+  width: min(800px, calc(100vw - 32px));
+  scrollbar-width: thin;
+}
+.test-audit {
+  font-size: 13px;
+  overflow-wrap: anywhere;
+  color: var(--text);
+}
+.test-overview dl {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  border-radius: 10px;
+  margin: 0 0 12px;
+  padding: 12px 0;
+  text-align: center;
+  background: #f4f5ff;
+  font-size: 12px;
+}
+.test-overview dl div + div {
+  border-left: 1px solid #dfe3fd;
+}
+.test-overview dd {
+  margin: 4px 0 0;
+  font-size: 21px;
+  font-weight: 630;
+  line-height: 1.2;
+}
+.test-overview dl div:first-child dd,
+.test-risk h3 svg {
+  color: #a15c11;
+}
+.test-audit p {
+  margin-top: 6px;
+  font-size: 12.5px;
+  line-height: 1.65;
+}
+.test-overview details {
+  color: var(--sub);
+  font-size: 12px;
+  margin-top: 4px;
+}
+.test-overview summary {
+  gap: 5px;
+  padding: 5px 0;
+}
+.test-overview details code {
+  display: block;
+  user-select: all;
+  font-size: 11.5px;
+}
+.test-unparsed {
+  display: grid;
+  justify-items: start;
+  gap: 5px;
+  padding: 10px 12px;
+  margin-top: 8px;
+  background: #fff8ea;
+  color: #89520a;
+  border-radius: 8px;
+}
+.test-unparsed button code {
+  min-width: 0;
+}
+.test-audit h3,
+.test-audit header,
+.test-signals,
+.test-locations > div,
+.test-links {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.test-audit h3 {
+  margin-top: 20px;
+}
+.test-audit h3 small,
+.test-audit article > code {
+  font-size: 12px;
+  color: var(--sub);
+  font-weight: 400;
+}
+.test-other h3 svg {
+  color: var(--accent);
+}
+.test-audit article {
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  padding: 13px 15px 11px;
+  margin-top: 9px;
+}
+.test-risk article {
+  border-color: #eddfc9;
+}
+.test-audit article header code {
+  font-weight: 600;
+  color: var(--black);
+}
+.test-audit article header small {
+  color: var(--sub);
+  font-size: 11.5px;
+}
+.test-signals {
+  margin-top: 7px;
+}
+.test-signals span {
+  border-radius: 5px;
+  padding: 2px 7px;
+  font-size: 12px;
+  color: #8e4d0d;
+  background: #fff2dc;
+  font-weight: 550;
+}
+.test-locations {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 9px;
+  margin: 10px 0 7px;
+  font-size: 12px;
+}
+.test-locations > div {
+  border-radius: 6px;
+  background: var(--quiet);
+  padding: 7px 10px;
+  color: var(--sub);
+}
+.test-locations > div + div {
+  background: #f3f4ff;
+}
+.test-locations code {
+  color: var(--black);
+}
+.test-locations b {
+  font-weight: 550;
+  color: var(--text);
+  margin-left: auto;
+}
+.test-links {
+  gap: 15px;
+}
+.test-links button {
+  font-size: 12px;
+  min-height: 24px;
+}
+@media (max-width: 560px) {
+  .test-locations {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 5px;
+  }
+  .test-audit article {
+    padding: 11px;
+  }
+  .test-audit header code {
+    font-size: 12.5px;
+  }
+  .test-overview dl {
+    font-size: 11px;
+  }
+  .test-overview dd {
+    font-size: 18px;
+  }
+  .test-links button,
+  .test-unparsed button,
+  .test-overview summary {
+    min-height: 32px;
+  }
+}

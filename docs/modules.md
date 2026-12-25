@@ -1,0 +1,10 @@
+# Backend integration (Python 3.12, paths relative to api/repomind/)
+Modules are independent. Use dict/list primitives; raise ValueError with a safe concise user-facing Chinese detail for invalid data. No network in any of these modules.
+## indexer.py
+- ingest(data:bytes) -> dict[str,str] from ZIP bytes; strip common root when suitable, safe source text subset, no secrets; govern resource caps. No writes.
+- build_index(files:dict[str,str]) -> dict with "files", "symbols" (count), "edges" matching Repo in contract.md; other private JSON fields allowed, don't duplicate file contents. 
+- search(files:dict[str,str], index:dict, query:str, limit:int=8) -> list[dict] of Ref in contract.md; 1-indexed inclusive line numbers. Include useful Chinese-English search, Python AST dependencies/symbols including tests. No local ML.
+## sandbox.py 
+- validate_edits(files:dict[str,str], edits:list[dict]) -> tuple[dict[str,str],str] (new full files incl unchanged + unified git apply diff with a/ b/); exact unique string replacements on existing files {path,before,after}, not entire file API. Up to 6 edits/4 files. Size limits and no path traversal. Do not execute any code in this function.
+- verify(files:dict[str,str], updated:dict[str,str], *, run_tests:bool=False) -> list[dict] Check in contract.md. Always static Python AST + meaningful guardrails, optional isolated Docker test checks (only on trusted sample for v1, no shell, no host mounts, no network or credentials, timeout, resources, fixed unprivileged uid, readonly, limit output). Docker image via REPOMIND_TEST_IMAGE, default python:3.12-slim-bookworm. Never execute project code on host. If unavailable, skipped with clear reason. 
+- sample.py exports SAMPLE_PROMPT per contract, SAMPLE_FILES:dict[str,str], SAMPLE_EDITS:list[dict], SAMPLE_PLAN:list[str], SAMPLE_SUMMARY:str. Sample shop: realistic cohesive Python project (8+ files incl tests, README), Chinese comments for search, amount yuan integers or cents documented; no external deps. Must yield meaningful medium-sized diff with production and test file changes which apply cleanly.

@@ -1,0 +1,51 @@
+{
+  "schema": 1,
+  "suites": {
+    "v1": {
+      "corpus_sha256": "0c1ae5c309ea4e833620802def301f708418d4445d4fe9c863d8729d4dda8aa6",
+      "cases": [
+        {"project": "library-py", "query": "为什么第三次续借会被拒绝？找到限制次数的实现", "ranks": {"desk/loans.py": 1}},
+        {"project": "library-py", "query": "将逾期罚款上限调整为三十元，并检查预约资格的判断", "ranks": {"desk/fines.py": 2, "desk/holds.py": 1}},
+        {"project": "library-py", "query": "把借阅期限从自然日改为工作日", "ranks": {"desk/calendar.py": 1}},
+        {"project": "library-py", "query": "根据书架所在区域和楼层拼接馆藏位置的逻辑在哪里？", "ranks": {"desk/shelf.py": 9}},
+        {"project": "studio-ts", "query": "允许上传 JPEG，检查类型白名单和文件大小入口", "ranks": {"ui/mime.ts": 2, "ui/upload.ts": 1}},
+        {"project": "studio-ts", "query": "导出时应按角色限制权限，请定位下载入口和共享权限规则", "ranks": {"ui/export.ts": 1, "ui/share.ts": 2}},
+        {"project": "studio-ts", "query": "深色主题里的按钮背景色应该在哪里修改？", "ranks": {"ui/palette.ts": 1}},
+        {"project": "studio-ts", "query": "撤销上一次编辑时需要从历史栈弹出最后一项", "ranks": {"ui/history.ts": 9}},
+        {"project": "mailer-py", "query": "夜间免打扰时间延长到早上九点，检查短信通知入口", "ranks": {"jobs/quiet.py": 2, "jobs/sms.py": 1}},
+        {"project": "mailer-py", "query": "邮件投递失败后要做重试，定位等待时长和发送调用", "ranks": {"jobs/retry.py": 3, "jobs/delivery.py": 2}},
+        {"project": "mailer-py", "query": "消息去重在哪判断事件编号是否已经处理？", "ranks": {"jobs/dupes.py": 1}},
+        {"project": "mailer-py", "query": "邮箱格式校验必须确认域名部分不为空", "ranks": {"jobs/validate.py": 1}},
+        {"project": "transit-ts", "query": "起步价内的里程从十公里改成八公里", "ranks": {"src/fare.ts": 1}},
+        {"project": "transit-ts", "query": "车辆位置更新时应写入缓存，查找写入方和存储对象", "ranks": {"src/live.ts": 2, "src/cache.ts": 1}},
+        {"project": "transit-ts", "query": "预计到站时间换算成分钟时是否做了向上取整？", "ranks": {"src/eta.ts": 1}},
+        {"project": "transit-ts", "query": "月票过期后仍能进站，检查有效期的比较逻辑", "ranks": {"src/pass.ts": 9}}
+      ]
+    },
+    "challenge": {
+      "corpus_sha256": "2458799f27ae8e8254445b59f7b3b32f2ad5077f6e98a69ad735f22379e82deb",
+      "cases": [
+        {"project": "orchard-py", "query": "地块雨后浇灌偏多，找出扣除降雨量的规则及生成本轮供水计划的调用入口。", "ranks": {"garden/limits.py": 2, "garden/cycle.py": 1}},
+        {"project": "orchard-py", "query": "定位 Probe.calibrate 的湿度钳制逻辑，不要改旧固件换算。", "ranks": {"garden/soil.py": 2}},
+        {"project": "orchard-py", "query": "灌溉中断消息通知需要带上分区编号，找负责组装通知文本的函数。", "ranks": {"garden/alarms.py": 1}},
+        {"project": "orchard-py", "query": "缓存中的天气预报要能按区域失效，当前读取存储的逻辑在哪里？", "ranks": {"garden/forecast.py": 1}},
+        {"project": "orchard-py", "query": "改动 planned_cycle 的分区取整，并联查直接覆盖这一入口的回归测试。", "ranks": {"garden/cycle.py": 1, "tests/test_cycle.py": 2}},
+        {"project": "parcels-py", "query": "体积重换算因子调整时，既要查外箱换算函数也要查重件分流时取较大值的实现。", "ranks": {"dock/weights.py": 1, "dock/chute.py": 2}},
+        {"project": "parcels-py", "query": "定位 pick_chute 的实际分拣规则和大件包裹测试，不是看板图例。", "ranks": {"dock/chute.py": 2, "tests/test_chute.py": 3}},
+        {"project": "parcels-py", "query": "包材库存被预留后，可领用数量在哪里扣减并限制非负？", "ranks": {"dock/stock.py": 1}},
+        {"project": "parcels-py", "query": "现行面单的 format_label 怎样截取包裹编号末尾四位？", "ranks": {"dock/labels.py": 1}},
+        {"project": "parcels-py", "query": "扫描器断网时如何暂存待上报记录？", "ranks": {"dock/scans.py": 9}},
+        {"project": "sounddesk-ts", "query": "主声道要保留负半波，找出 boundGain 的音频限幅实现与调用它的总线。", "ranks": {"mix/limiter.ts": 2, "mix/master.ts": 3}},
+        {"project": "sounddesk-ts", "query": "片尾淡出不够平滑，检查剩余帧换算系数和应用到采样值的渲染函数。", "ranks": {"mix/fade.ts": 2, "mix/render.ts": 3}},
+        {"project": "sounddesk-ts", "query": "左右声道平移时，如何把单路信号按比例分到两边？", "ranks": {"mix/pan.ts": 9}},
+        {"project": "sounddesk-ts", "query": "无声输入时 gainToDb 会返回负无穷，找到这个对数换算函数。", "ranks": {"mix/levels.ts": 1}},
+        {"project": "sounddesk-ts", "query": "音轨搜索需要忽略大小写，当前标题筛选实现在哪？", "ranks": {"ui/catalog.ts": 1}},
+        {"project": "canvas-ts", "query": "网格吸附算法需要增加第三个坐标，请同时定位 snapToGrid 函数和它引用的点类型。", "ranks": {"src/geometry/snap.ts": 2, "src/geometry/point.ts": 4}},
+        {"project": "canvas-ts", "query": "拖拽完成后默认间隔从八改为四，找 drop 的入口及验证对齐结果的测试。", "ranks": {"src/drag.ts": 1, "tests/drag.test.ts": 2}},
+        {"project": "canvas-ts", "query": "定位把吸附函数以 align 名字重新导出的几何模块入口。", "ranks": {"src/geometry/index.ts": 3}},
+        {"project": "canvas-ts", "query": "导出矢量图时，哪里在拼装 SVG 外层元素，而非菜单文案？", "ranks": {"src/export.ts": 1}},
+        {"project": "canvas-ts", "query": "画布缩放以后，如何将屏幕横坐标转成世界坐标？", "ranks": {"src/view.ts": 9}}
+      ]
+    }
+  }
+}

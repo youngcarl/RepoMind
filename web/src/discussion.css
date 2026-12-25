@@ -1,0 +1,253 @@
+.diff-stats {
+  flex-wrap: wrap;
+}
+.thread-tools,
+.thread-tools button,
+.thread-review,
+.thread-card header,
+.thread-card header span,
+.thread-message > div,
+.thread-editor footer {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+}
+.thread-tools {
+  gap: 1px;
+  margin-left: 4px;
+}
+.thread-tools button {
+  font-size: 12px;
+  padding: 4px 6px;
+  gap: 4px;
+  border-radius: 6px;
+  color: var(--sub);
+}
+.thread-tools button.open-threads {
+  background: #fff3df;
+  color: #925509;
+}
+.thread-tools button:hover,
+.thread-tools button[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.thread-tools button[aria-expanded='true'] svg:last-child {
+  transform: rotate(180deg);
+}
+.tab-body > .thread-index {
+  margin-top: 0;
+}
+.thread-index {
+  padding: 13px 15px;
+  color: var(--sub);
+  font-size: 13px;
+  overflow-wrap: anywhere;
+}
+.thread-index > * + * {
+  margin-top: 7px;
+}
+.thread-index small {
+  display: block;
+}
+.thread-index > button {
+  display: grid;
+  width: 100%;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr) auto;
+  font-size: 12px;
+  gap: 12px;
+  color: var(--text);
+  padding: 8px;
+  border-radius: 6px;
+  background: var(--quiet);
+}
+.thread-index > button:hover {
+  background: var(--accent-soft);
+}
+.thread-index > button span:first-child {
+  font-family: var(--mono);
+  color: var(--accent-hover);
+}
+.thread-review {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  font-size: 13px;
+  color: var(--text);
+  background: var(--quiet);
+  margin: 12px 0;
+  padding: 11px 13px;
+  border-radius: 8px;
+}
+.diff > .code-scroll {
+  container-type: inline-size;
+}
+.row > .gutter:has(.thread-anchor) {
+  display: flex;
+  justify-content: center;
+  padding: 0;
+}
+.thread-anchor {
+  align-self: center;
+  color: #445b81;
+  width: 24px;
+  height: 22px;
+  border-radius: 5px;
+  opacity: 0.72;
+}
+.thread-anchor.resolved {
+  color: var(--green);
+}
+.thread-anchor.unresolved {
+  background: #fff4df;
+  color: #995310;
+  opacity: 1;
+}
+.row:hover .thread-anchor,
+.thread-anchor:focus-visible,
+.thread-anchor[aria-expanded='true'] {
+  background: var(--accent);
+  color: white;
+  opacity: 1;
+}
+.thread-row {
+  width: 100cqi;
+  position: sticky;
+  left: 0;
+  padding: 10px 14px;
+  background: #f7f8fc;
+  border-block: 1px solid var(--edge);
+}
+.thread-card {
+  padding: 14px 16px;
+  background: white;
+  border: 1px solid var(--edge-dark);
+  border-radius: 9px;
+  font:
+    13px/1.6 Inter,
+    'Segoe UI',
+    'Microsoft YaHei UI',
+    'Microsoft YaHei',
+    sans-serif;
+  color: var(--text);
+  overflow-wrap: anywhere;
+  scroll-margin-top: 120px;
+}
+.thread-card:focus {
+  outline: 2px solid var(--accent);
+}
+.thread-card > * + *,
+.thread-card + .thread-card {
+  margin-top: 10px;
+}
+.thread-card header {
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 4px;
+  font-size: 12px;
+}
+.thread-card header strong {
+  font-family: var(--mono);
+  color: var(--accent-hover);
+  font-weight: 550;
+}
+.thread-card header span {
+  color: var(--amber);
+}
+.thread-card header span.thread-done {
+  color: var(--green);
+}
+.thread-message > div {
+  flex-wrap: wrap;
+  gap: 5px 9px;
+}
+.thread-message b {
+  color: var(--black);
+  font-weight: 600;
+}
+.thread-message time,
+.thread-message small,
+.thread-card > small,
+.thread-resolver,
+.thread-editor small {
+  color: var(--sub);
+  font-size: 12px;
+}
+.thread-message time,
+.thread-message small {
+  display: block;
+}
+.thread-message time {
+  margin-left: auto;
+}
+.thread-message p {
+  white-space: pre-wrap;
+  margin-top: 3px;
+}
+.thread-message + .thread-message {
+  padding-top: 10px;
+  border-top: 1px solid var(--edge);
+}
+.thread-card > small {
+  display: block;
+}
+.thread-card .btn {
+  height: 31px;
+  font-size: 12px;
+  gap: 5px;
+  padding: 0 10px;
+}
+.thread-editor textarea {
+  width: 100%;
+  display: block;
+  resize: vertical;
+  font: inherit;
+  border: 1px solid var(--edge-dark);
+  border-radius: 7px;
+  padding: 9px 11px;
+  min-height: 70px;
+}
+.thread-editor textarea:focus {
+  outline: 2px solid var(--accent-soft);
+  border-color: var(--accent);
+}
+.thread-editor footer {
+  flex-wrap: wrap;
+  margin-top: 9px;
+}
+.thread-editor small {
+  margin-right: auto;
+}
+@container (max-width:480px) {
+  .thread-row {
+    padding: 7px;
+  }
+  .thread-card {
+    padding: 11px;
+  }
+  .thread-message time {
+    margin-left: 0;
+  }
+}
+@media (max-width: 540px) {
+  .thread-tools {
+    margin-left: 0;
+  }
+  .thread-tools button {
+    padding-inline: 3px;
+    font-size: 11px;
+  }
+  .thread-tools button:first-child svg:last-child {
+    display: none;
+  }
+  .diff-stats .change-bar {
+    display: none;
+  }
+  .thread-index > button {
+    grid-template-columns: minmax(0, 1fr) auto;
+    gap: 4px;
+  }
+  .thread-index > button span:nth-child(2) {
+    grid-column: 1/-1;
+    grid-row: 2;
+  }
+}

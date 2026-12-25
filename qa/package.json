@@ -1,0 +1,5 @@
+{
+  "name": "repomind-browser-qa",
+  "private": true,
+  "dependencies": { "playwright-core": "1.66.1" }
+}

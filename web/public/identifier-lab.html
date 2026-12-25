@@ -1,0 +1,695 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'">
+<title>标识符增强实验 · RepoMind</title>
+<style>
+*{box-sizing:border-box}body{background:#f5f7fb;color:#18243c;font:16px/1.65 system-ui,sans-serif;margin:0}
+main{max-width:980px;margin:auto;padding:3vw}header,section{border:1px solid #dfe5ec;background:white;border-radius:18px;padding:clamp(14px,3vw,32px);margin-bottom:18px}
+header{background:#14223f;color:white}header small,a{color:#9beadd}a{margin-right:1rem}
+h1,h2,h3{line-height:1.35}h1,h2{margin:8px 0}small{color:#596887;font-size:14px;font-weight:500}
+p{margin:.5em 0}div{overflow:auto}table{width:100%;border-collapse:collapse;white-space:nowrap;font-variant-numeric:tabular-nums}
+th,td{text-align:right;padding:9px;border-bottom:1px solid #e2e7ed}th:first-child{text-align:left}
+tbody tr:nth-child(2){background:#e0f6ee;color:#005947;font-weight:700}
+summary{cursor:pointer;padding:12px 0}details{border-bottom:1px solid #e2e7ed;overflow-wrap:anywhere}
+details p{padding-left:18px;font-size:14px;color:#42506b}summary small{margin-right:6px}
+.d1,b{color:#006958}.d-1{color:#ae372a}:focus-visible{outline:3px solid #ee995d;outline-offset:-2px}
+</style></head><body><main><header><small>REPOMIND　/　离线检索实验</small>
+<h1>拼错一个字母，还能找到实现吗？</h1>
+<p>对照完整检索和标识符增强。开发集、保留集分仓；旧题单独复测。均为合成查询，不代表模型准确率。实验不改变 Agent 选取的上下文。</p>
+<nav><a href="#dev">开发集</a><a href="#holdout">保留集</a><a href="#legacy">旧题复测</a><a href="#joined">机械变体</a></nav></header>
+<section><h2>怎样读表</h2><p>每题最多 20 个片段，逐字核对行号后按首次出现的文件去重。正题统计首位命中、前三文件平均召回率、前八平均倒数排名。负控中任何结果均计误命中，不参与正题均值。</p>
+<p>每次从增强模式中关闭一种规则；余下规则仍可接替。首位变化以是否命中目标为准，负控以是否返回结果为准。路径与符号奖励取最大值，不沿导入图扩散。</p>
+<p>机械变体是看过主实验结果后补做的压力样本，按新项目中符号和路径生成、剔除多文件歧义。没有计入人工题或计时，不能用来推断实际查询分布。</p></section>
+<section id="dev"><h2>开发集 <small>2 个合成项目</small></h2>
+    <p>正题 20 · 负控 4　首位命中改善 <b>1</b> 题，退步 <b>0</b> 题。</p>
+    <div tabindex="0" role="region" aria-label="开发集指标"><table>
+    <thead><tr><th>排序方式</th><th>首位命中</th><th>Recall@3</th><th>MRR@8</th><th>负控误命中</th></tr></thead>
+    <tbody><tr><th scope="row">完整检索</th><td>17/20</td>
+        <td>92.50%</td><td>0.9000</td><td>0/4</td></tr><tr><th scope="row">标识符增强</th><td>18/20</td>
+        <td>97.50%</td><td>0.9500</td><td>0/4</td></tr><tr><th scope="row">去掉名称归一</th><td>17/20</td>
+        <td>92.50%</td><td>0.9000</td><td>0/4</td></tr><tr><th scope="row">去掉首字母</th><td>18/20</td>
+        <td>97.50%</td><td>0.9500</td><td>0/4</td></tr><tr><th scope="row">去掉纠错</th><td>18/20</td>
+        <td>97.50%</td><td>0.9500</td><td>0/4</td></tr><tr><th scope="row">去掉路径后缀</th><td>18/20</td>
+        <td>97.50%</td><td>0.9500</td><td>0/4</td></tr></tbody></table></div>
+    <h3>逐题核对 <small>点击展开前三个文件，变化项优先</small></h3>
+    <details><summary><small class="d1">改善</small> duplexsheetcount implementation</summary>
+    <p>pressroom-py / 目标：press/sheets.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/sheets.py</p>
+    <p>增强后首条依据：duplexsheetcount → duplex_sheet_count · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> tonerReservePct 是怎么换算百分比的？</summary>
+    <p>pressroom-py / 目标：press/toner.py</p>
+    <p>完整检索：press/toner.py</p><p>标识符增强：press/toner.py</p>
+    <p>增强后首条依据：tonerReservePct → toner_reserve_pct · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> jobQRPayload</summary>
+    <p>pressroom-py / 目标：press/marks.py</p>
+    <p>完整检索：press/marks.py · press/queue.py · press/dispatch.py</p><p>标识符增强：press/marks.py · press/queue.py · press/dispatch.py</p>
+    <p>增强后首条依据：jobQRPayload → job_qr_payload · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> press/tray_sensor</summary>
+    <p>pressroom-py / 目标：press/tray_sensor.py</p>
+    <p>完整检索：press/tray_sensor.py · press/preflight.py · press/dispatch.py</p><p>标识符增强：press/tray_sensor.py · press/preflight.py · press/dispatch.py</p>
+    <p>增强后首条依据：press/tray_sensor → press/tray_sensor.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> spine_wdith_mm</summary>
+    <p>pressroom-py / 目标：press/binding.py</p>
+    <p>完整检索：press/binding.py</p><p>标识符增强：press/binding.py</p>
+    <p>增强后首条依据：spine_wdith_mm → spine_width_mm · symbol / typo +4</p></details><details><summary><small class="d0">持平</small> 未确认的设备告警有多少？找 pending_count，不是待打印的作业数。</summary>
+    <p>pressroom-py / 目标：press/alerts.py</p>
+    <p>完整检索：press/alerts.py · press/queue.py · press/dispatch.py</p><p>标识符增强：press/alerts.py · press/queue.py · press/dispatch.py</p>
+    <p>增强后首条依据：pending_count → pending_count · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 相同优先级时先打印哪一单？看 select_print_job 的排序条件。</summary>
+    <p>pressroom-py / 目标：press/queue.py</p>
+    <p>完整检索：press/queue.py · press/dispatch.py · press/marks.py</p><p>标识符增强：press/queue.py · press/dispatch.py · press/marks.py</p>
+    <p>增强后首条依据：select_print_job → select_print_job · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 双面打印遇到奇数页，每份都要从正面开始，页数怎样折算成耗纸量？</summary>
+    <p>pressroom-py / 目标：press/sheets.py</p>
+    <p>完整检索：press/sheets.py · tests/test_sheets.py · press/preflight.py</p><p>标识符增强：press/sheets.py · tests/test_sheets.py · press/preflight.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> Where is fits_paper_tray defined and called before sending a job?</summary>
+    <p>pressroom-py / 目标：press/preflight.py · press/dispatch.py</p>
+    <p>完整检索：press/preflight.py · press/tray_sensor.py · press/dispatch.py</p><p>标识符增强：press/preflight.py · press/tray_sensor.py · press/dispatch.py</p>
+    <p>增强后首条依据：fits_paper_tray → fits_paper_tray · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 定位 duplex_sheet_count 和验证奇数页多份打印的回归测试。</summary>
+    <p>pressroom-py / 目标：press/sheets.py · tests/test_sheets.py</p>
+    <p>完整检索：press/sheets.py · tests/test_sheets.py · press/preflight.py</p><p>标识符增强：press/sheets.py · tests/test_sheets.py · press/preflight.py</p>
+    <p>增强后首条依据：duplex_sheet_count → duplex_sheet_count · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> glacierCrevasseProbe</summary>
+    <p>pressroom-py / 目标：负控 · 预期无命中</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> orchid_pollen_density</summary>
+    <p>pressroom-py / 目标：负控 · 预期无命中</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> chooseberth</summary>
+    <p>harbor-ts / 目标：port/berth.ts</p>
+    <p>完整检索：port/berth.ts</p><p>标识符增强：port/berth.ts</p>
+    <p>增强后首条依据：chooseberth → chooseBerth · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> decode_ais_heading 里 511 代表什么？</summary>
+    <p>harbor-ts / 目标：radio/ais.ts</p>
+    <p>完整检索：radio/ais.ts</p><p>标识符增强：radio/ais.ts</p>
+    <p>增强后首条依据：decode_ais_heading → decodeAISHeading · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> Find vessel_eta_minutes, the NM/knots conversion itself.</summary>
+    <p>harbor-ts / 目标：port/arrival.ts</p>
+    <p>完整检索：port/arrival.ts · port/pilot.ts · tests/pilot.spec.ts</p><p>标识符增强：port/arrival.ts · port/pilot.ts · tests/pilot.spec.ts</p>
+    <p>增强后首条依据：vessel_eta_minutes → vesselETAMinutes · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> port/tideWindow</summary>
+    <p>harbor-ts / 目标：port/tideWindow.ts</p>
+    <p>完整检索：port/tideWindow.ts · port/arrival.ts · port/berth.ts</p><p>标识符增强：port/tideWindow.ts · port/arrival.ts · port/berth.ts</p>
+    <p>增强后首条依据：port/tideWindow → port/tideWindow.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> normalizeCallSgn</summary>
+    <p>harbor-ts / 目标：radio/callSign.ts</p>
+    <p>完整检索：radio/callSign.ts</p><p>标识符增强：radio/callSign.ts</p>
+    <p>增强后首条依据：normalizeCallSgn → normalizeCallSign · symbol / typo +4</p></details><details><summary><small class="d0">持平</small> dailyRate for mooring fees, not pilot shifts</summary>
+    <p>harbor-ts / 目标：fees/mooring.ts</p>
+    <p>完整检索：fees/pilot.ts · fees/mooring.ts · port/pilot.ts</p><p>标识符增强：fees/pilot.ts · fees/mooring.ts · port/pilot.ts</p>
+    <p>增强后首条依据：dailyRate → dailyRate · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 离港时间往上对齐下一个时段，departureSlot 在哪？</summary>
+    <p>harbor-ts / 目标：port/departure.ts</p>
+    <p>完整检索：port/departure.ts</p><p>标识符增强：port/departure.ts</p>
+    <p>增强后首条依据：departureSlot → departureSlot · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 安排泊位要比船长多留两米，哪段逻辑避免占用过大的泊位？</summary>
+    <p>harbor-ts / 目标：port/berth.ts</p>
+    <p>完整检索：port/berth.ts</p><p>标识符增强：port/berth.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 从预计到港分钟数到 45 分钟内安排引航的判断，找两个函数。</summary>
+    <p>harbor-ts / 目标：port/arrival.ts · port/pilot.ts</p>
+    <p>完整检索：port/berth.ts · port/pilot.ts · tests/pilot.spec.ts</p><p>标识符增强：port/berth.ts · port/pilot.ts · tests/pilot.spec.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> needsPilot 的实现和零航速断言</summary>
+    <p>harbor-ts / 目标：port/pilot.ts · tests/pilot.spec.ts</p>
+    <p>完整检索：port/pilot.ts · tests/pilot.spec.ts · port/arrival.ts</p><p>标识符增强：port/pilot.ts · tests/pilot.spec.ts · port/arrival.ts</p>
+    <p>增强后首条依据：needsPilot → needsPilot · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> zygoteChromosomeAtlas</summary>
+    <p>harbor-ts / 目标：负控 · 预期无命中</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> saxophone_reed_stiffness</summary>
+    <p>harbor-ts / 目标：负控 · 预期无命中</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details></section><section id="holdout"><h2>保留集 <small>2 个合成项目</small></h2>
+    <p>正题 20 · 负控 4　首位命中改善 <b>1</b> 题，退步 <b>0</b> 题。</p>
+    <div tabindex="0" role="region" aria-label="保留集指标"><table>
+    <thead><tr><th>排序方式</th><th>首位命中</th><th>Recall@3</th><th>MRR@8</th><th>负控误命中</th></tr></thead>
+    <tbody><tr><th scope="row">完整检索</th><td>19/20</td>
+        <td>95.00%</td><td>0.9500</td><td>1/4</td></tr><tr><th scope="row">标识符增强</th><td>20/20</td>
+        <td>100.00%</td><td>1.0000</td><td>1/4</td></tr><tr><th scope="row">去掉名称归一</th><td>19/20</td>
+        <td>95.00%</td><td>0.9500</td><td>1/4</td></tr><tr><th scope="row">去掉首字母</th><td>20/20</td>
+        <td>100.00%</td><td>1.0000</td><td>1/4</td></tr><tr><th scope="row">去掉纠错</th><td>20/20</td>
+        <td>100.00%</td><td>1.0000</td><td>1/4</td></tr><tr><th scope="row">去掉路径后缀</th><td>20/20</td>
+        <td>100.00%</td><td>1.0000</td><td>1/4</td></tr></tbody></table></div>
+    <h3>逐题核对 <small>点击展开前三个文件，变化项优先</small></h3>
+    <details><summary><small class="d1">改善</small> normalizeflatfield</summary>
+    <p>observatory-py / 目标：imaging/flat.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/flat.py</p>
+    <p>增强后首条依据：normalizeflatfield → normalize_flat_field · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> readFITSExposure 遇到缺失的 EXPTIME 怎么处理？</summary>
+    <p>observatory-py / 目标：formats/fits_header.py</p>
+    <p>完整检索：formats/fits_header.py · imaging/reduce.py</p><p>标识符增强：formats/fits_header.py · imaging/reduce.py</p>
+    <p>增强后首条依据：readFITSExposure → read_fits_exposure · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> wrapRADegrees 的取模运算</summary>
+    <p>observatory-py / 目标：catalog/coordinates.py</p>
+    <p>完整检索：catalog/coordinates.py · tests/test_ra.py</p><p>标识符增强：catalog/coordinates.py · tests/test_ra.py</p>
+    <p>增强后首条依据：wrapRADegrees → wrap_ra_degrees · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> catalog/quality</summary>
+    <p>observatory-py / 目标：catalog/quality.py</p>
+    <p>完整检索：catalog/quality.py · imaging/quality.py · tests/test_ra.py</p><p>标识符增强：catalog/quality.py · imaging/quality.py · tests/test_ra.py</p>
+    <p>增强后首条依据：catalog/quality → catalog/quality.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> stretch_prevew</summary>
+    <p>observatory-py / 目标：formats/thumbnail.py</p>
+    <p>完整检索：formats/thumbnail.py</p><p>标识符增强：formats/thumbnail.py</p>
+    <p>增强后首条依据：stretch_prevew → stretch_preview · symbol / typo +4</p></details><details><summary><small class="d0">持平</small> reject_outlier when a pixel peak reaches saturation</summary>
+    <p>observatory-py / 目标：imaging/quality.py</p>
+    <p>完整检索：imaging/quality.py · catalog/quality.py · imaging/flat.py</p><p>标识符增强：imaging/quality.py · catalog/quality.py · imaging/flat.py</p>
+    <p>增强后首条依据：reject_outlier → reject_outlier · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 星表位置匹配点的容差过滤在哪个模块？</summary>
+    <p>observatory-py / 目标：catalog/quality.py</p>
+    <p>完整检索：catalog/quality.py · observing/focus.py</p><p>标识符增强：catalog/quality.py · observing/focus.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 根据星点半高全宽挑出最合适的调焦位置</summary>
+    <p>observatory-py / 目标：observing/focus.py</p>
+    <p>完整检索：observing/focus.py · catalog/quality.py</p><p>标识符增强：observing/focus.py · catalog/quality.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> subtract_dark_frame 和逐像素调用它的批处理入口</summary>
+    <p>observatory-py / 目标：imaging/dark.py · imaging/reduce.py</p>
+    <p>完整检索：imaging/dark.py · imaging/reduce.py · imaging/flat.py</p><p>标识符增强：imaging/dark.py · imaging/reduce.py · imaging/flat.py</p>
+    <p>增强后首条依据：subtract_dark_frame → subtract_dark_frame · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> Find wrap_ra_degrees and its negative-angle test.</summary>
+    <p>observatory-py / 目标：catalog/coordinates.py · tests/test_ra.py</p>
+    <p>完整检索：catalog/coordinates.py · tests/test_ra.py</p><p>标识符增强：catalog/coordinates.py · tests/test_ra.py</p>
+    <p>增强后首条依据：wrap_ra_degrees → wrap_ra_degrees · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> coralReefBleaching</summary>
+    <p>observatory-py / 目标：负控 · 预期无命中</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> origami_crease_pattern</summary>
+    <p>observatory-py / 目标：负控 · 预期无命中</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> firstaudibleframe</summary>
+    <p>mixdesk-ts / 目标：audio/trim.ts</p>
+    <p>完整检索：audio/trim.ts</p><p>标识符增强：audio/trim.ts</p>
+    <p>增强后首条依据：firstaudibleframe → firstAudibleFrame · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> fade_out_gain 的线性衰减</summary>
+    <p>mixdesk-ts / 目标：audio/envelope.ts</p>
+    <p>完整检索：audio/envelope.ts</p><p>标识符增强：audio/envelope.ts</p>
+    <p>增强后首条依据：fade_out_gain → fadeOutGain · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> channel_rms 空输入返回什么？查计算函数。</summary>
+    <p>mixdesk-ts / 目标：audio/meter.ts</p>
+    <p>完整检索：audio/meter.ts · ui/meter.ts</p><p>标识符增强：audio/meter.ts · ui/meter.ts</p>
+    <p>增强后首条依据：channel_rms → channelRMS · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> ui/meter.ts</summary>
+    <p>mixdesk-ts / 目标：ui/meter.ts</p>
+    <p>完整检索：ui/meter.ts · audio/meter.ts</p><p>标识符增强：ui/meter.ts · audio/meter.ts</p>
+    <p>增强后首条依据：ui/meter.ts → ui/meter.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> beatDuratonMs</summary>
+    <p>mixdesk-ts / 目标：session/tempo.ts</p>
+    <p>完整检索：session/tempo.ts</p><p>标识符增强：session/tempo.ts</p>
+    <p>增强后首条依据：beatDuratonMs → beatDurationMs · symbol / typo +4</p></details><details><summary><small class="d0">持平</small> normalize should clamp MIDI velocity to 127, not clean a label</summary>
+    <p>mixdesk-ts / 目标：midi/velocity.ts</p>
+    <p>完整检索：midi/velocity.ts · session/labels.ts · midi/pitch.ts</p><p>标识符增强：midi/velocity.ts · session/labels.ts · midi/pitch.ts</p>
+    <p>增强后首条依据：normalize → normalize · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 轨道名称中相邻空白压成一个空格的 normalize</summary>
+    <p>mixdesk-ts / 目标：session/labels.ts</p>
+    <p>完整检索：session/labels.ts · midi/velocity.ts · session/solo.ts</p><p>标识符增强：session/labels.ts · midi/velocity.ts · session/solo.ts</p>
+    <p>增强后首条依据：normalize → normalize · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 存在独奏轨时，哪些轨道会被暂时静音？</summary>
+    <p>mixdesk-ts / 目标：session/solo.ts</p>
+    <p>完整检索：session/solo.ts · audio/trim.ts</p><p>标识符增强：session/solo.ts · audio/trim.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> Trace channelRMS from its calculation to the UI meterBar.</summary>
+    <p>mixdesk-ts / 目标：audio/meter.ts · ui/meter.ts</p>
+    <p>完整检索：ui/meter.ts · audio/meter.ts</p><p>标识符增强：ui/meter.ts · audio/meter.ts</p>
+    <p>增强后首条依据：meterBar → meterBar · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> midi_note_to_hz 和校验 69 号音对应 440 Hz 的测试</summary>
+    <p>mixdesk-ts / 目标：midi/pitch.ts · tests/pitch.spec.ts</p>
+    <p>完整检索：midi/pitch.ts · tests/pitch.spec.ts · midi/velocity.ts</p><p>标识符增强：midi/pitch.ts · tests/pitch.spec.ts · midi/velocity.ts</p>
+    <p>增强后首条依据：midi_note_to_hz → midiNoteToHz · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> basaltPorosityIndex</summary>
+    <p>mixdesk-ts / 目标：负控 · 预期无命中</p>
+    <p>完整检索：audio/trim.ts</p><p>标识符增强：audio/trim.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> kangaroo_habitat_zones</summary>
+    <p>mixdesk-ts / 目标：负控 · 预期无命中</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details></section><section id="legacy"><h2>旧题复测 <small>8 个合成项目</small></h2>
+    <p>正题 36 · 负控 0　首位命中改善 <b>0</b> 题，退步 <b>0</b> 题。</p>
+    <div tabindex="0" role="region" aria-label="旧题复测指标"><table>
+    <thead><tr><th>排序方式</th><th>首位命中</th><th>Recall@3</th><th>MRR@8</th><th>负控误命中</th></tr></thead>
+    <tbody><tr><th scope="row">完整检索</th><td>23/36</td>
+        <td>81.94%</td><td>0.7315</td><td>—</td></tr><tr><th scope="row">标识符增强</th><td>23/36</td>
+        <td>81.94%</td><td>0.7315</td><td>—</td></tr><tr><th scope="row">去掉名称归一</th><td>23/36</td>
+        <td>81.94%</td><td>0.7315</td><td>—</td></tr><tr><th scope="row">去掉首字母</th><td>23/36</td>
+        <td>81.94%</td><td>0.7315</td><td>—</td></tr><tr><th scope="row">去掉纠错</th><td>23/36</td>
+        <td>81.94%</td><td>0.7315</td><td>—</td></tr><tr><th scope="row">去掉路径后缀</th><td>23/36</td>
+        <td>81.94%</td><td>0.7315</td><td>—</td></tr></tbody></table></div>
+    <h3>逐题核对 <small>点击展开前三个文件，变化项优先</small></h3>
+    <details><summary><small class="d0">持平</small> 为什么第三次续借会被拒绝？找到限制次数的实现</summary>
+    <p>library-py / 目标：desk/loans.py</p>
+    <p>完整检索：desk/loans.py · desk/calendar.py</p><p>标识符增强：desk/loans.py · desk/calendar.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 将逾期罚款上限调整为三十元，并检查预约资格的判断</summary>
+    <p>library-py / 目标：desk/fines.py · desk/holds.py</p>
+    <p>完整检索：desk/holds.py · desk/fines.py · tests/test_fines.py</p><p>标识符增强：desk/holds.py · desk/fines.py · tests/test_fines.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 把借阅期限从自然日改为工作日</summary>
+    <p>library-py / 目标：desk/calendar.py</p>
+    <p>完整检索：desk/calendar.py · desk/loans.py · desk/digest.py</p><p>标识符增强：desk/calendar.py · desk/loans.py · desk/digest.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 根据书架所在区域和楼层拼接馆藏位置的逻辑在哪里？</summary>
+    <p>library-py / 目标：desk/shelf.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 允许上传 JPEG，检查类型白名单和文件大小入口</summary>
+    <p>studio-ts / 目标：ui/mime.ts · ui/upload.ts</p>
+    <p>完整检索：ui/upload.ts · ui/mime.ts</p><p>标识符增强：ui/upload.ts · ui/mime.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 导出时应按角色限制权限，请定位下载入口和共享权限规则</summary>
+    <p>studio-ts / 目标：ui/export.ts · ui/share.ts</p>
+    <p>完整检索：ui/export.ts · ui/share.ts</p><p>标识符增强：ui/export.ts · ui/share.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 深色主题里的按钮背景色应该在哪里修改？</summary>
+    <p>studio-ts / 目标：ui/palette.ts</p>
+    <p>完整检索：ui/palette.ts · ui/preview.ts</p><p>标识符增强：ui/palette.ts · ui/preview.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 撤销上一次编辑时需要从历史栈弹出最后一项</summary>
+    <p>studio-ts / 目标：ui/history.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 夜间免打扰时间延长到早上九点，检查短信通知入口</summary>
+    <p>mailer-py / 目标：jobs/quiet.py · jobs/sms.py</p>
+    <p>完整检索：jobs/sms.py · jobs/quiet.py · tests/test_quiet.py</p><p>标识符增强：jobs/sms.py · jobs/quiet.py · tests/test_quiet.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 邮件投递失败后要做重试，定位等待时长和发送调用</summary>
+    <p>mailer-py / 目标：jobs/retry.py · jobs/delivery.py</p>
+    <p>完整检索：jobs/validate.py · jobs/delivery.py · jobs/retry.py</p><p>标识符增强：jobs/validate.py · jobs/delivery.py · jobs/retry.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 消息去重在哪判断事件编号是否已经处理？</summary>
+    <p>mailer-py / 目标：jobs/dupes.py</p>
+    <p>完整检索：jobs/dupes.py</p><p>标识符增强：jobs/dupes.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 邮箱格式校验必须确认域名部分不为空</summary>
+    <p>mailer-py / 目标：jobs/validate.py</p>
+    <p>完整检索：jobs/validate.py</p><p>标识符增强：jobs/validate.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 起步价内的里程从十公里改成八公里</summary>
+    <p>transit-ts / 目标：src/fare.ts</p>
+    <p>完整检索：src/fare.ts · src/trip.ts</p><p>标识符增强：src/fare.ts · src/trip.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 车辆位置更新时应写入缓存，查找写入方和存储对象</summary>
+    <p>transit-ts / 目标：src/live.ts · src/cache.ts</p>
+    <p>完整检索：src/cache.ts · src/live.ts</p><p>标识符增强：src/cache.ts · src/live.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 预计到站时间换算成分钟时是否做了向上取整？</summary>
+    <p>transit-ts / 目标：src/eta.ts</p>
+    <p>完整检索：src/eta.ts · src/labels.ts</p><p>标识符增强：src/eta.ts · src/labels.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 月票过期后仍能进站，检查有效期的比较逻辑</summary>
+    <p>transit-ts / 目标：src/pass.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 地块雨后浇灌偏多，找出扣除降雨量的规则及生成本轮供水计划的调用入口。</summary>
+    <p>orchard-py / 目标：garden/limits.py · garden/cycle.py</p>
+    <p>完整检索：garden/cycle.py · garden/limits.py · dashboard/week.py</p><p>标识符增强：garden/cycle.py · garden/limits.py · dashboard/week.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 定位 Probe.calibrate 的湿度钳制逻辑，不要改旧固件换算。</summary>
+    <p>orchard-py / 目标：garden/soil.py</p>
+    <p>完整检索：archive/soil.py · garden/soil.py</p><p>标识符增强：archive/soil.py · garden/soil.py</p>
+    <p>增强后首条依据：calibrate → calibrate · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 灌溉中断消息通知需要带上分区编号，找负责组装通知文本的函数。</summary>
+    <p>orchard-py / 目标：garden/alarms.py</p>
+    <p>完整检索：garden/alarms.py · garden/valves.py · garden/cycle.py</p><p>标识符增强：garden/alarms.py · garden/valves.py · garden/cycle.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 缓存中的天气预报要能按区域失效，当前读取存储的逻辑在哪里？</summary>
+    <p>orchard-py / 目标：garden/forecast.py</p>
+    <p>完整检索：garden/forecast.py</p><p>标识符增强：garden/forecast.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 改动 planned_cycle 的分区取整，并联查直接覆盖这一入口的回归测试。</summary>
+    <p>orchard-py / 目标：garden/cycle.py · tests/test_cycle.py</p>
+    <p>完整检索：garden/cycle.py · tests/test_cycle.py · garden/limits.py</p><p>标识符增强：garden/cycle.py · tests/test_cycle.py · garden/limits.py</p>
+    <p>增强后首条依据：planned_cycle → planned_cycle · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 体积重换算因子调整时，既要查外箱换算函数也要查重件分流时取较大值的实现。</summary>
+    <p>parcels-py / 目标：dock/weights.py · dock/chute.py</p>
+    <p>完整检索：dock/weights.py · dock/chute.py · tests/test_weights.py</p><p>标识符增强：dock/weights.py · dock/chute.py · tests/test_weights.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 定位 pick_chute 的实际分拣规则和大件包裹测试，不是看板图例。</summary>
+    <p>parcels-py / 目标：dock/chute.py · tests/test_chute.py</p>
+    <p>完整检索：ui/chute.py · dock/chute.py · tests/test_chute.py</p><p>标识符增强：ui/chute.py · dock/chute.py · tests/test_chute.py</p>
+    <p>增强后首条依据：pick_chute → pick_chute · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 包材库存被预留后，可领用数量在哪里扣减并限制非负？</summary>
+    <p>parcels-py / 目标：dock/stock.py</p>
+    <p>完整检索：dock/stock.py</p><p>标识符增强：dock/stock.py</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 现行面单的 format_label 怎样截取包裹编号末尾四位？</summary>
+    <p>parcels-py / 目标：dock/labels.py</p>
+    <p>完整检索：dock/labels.py · legacy/labels.py · dock/manifest.py</p><p>标识符增强：dock/labels.py · legacy/labels.py · dock/manifest.py</p>
+    <p>增强后首条依据：format_label → format_label · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 扫描器断网时如何暂存待上报记录？</summary>
+    <p>parcels-py / 目标：dock/scans.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 主声道要保留负半波，找出 boundGain 的音频限幅实现与调用它的总线。</summary>
+    <p>sounddesk-ts / 目标：mix/limiter.ts · mix/master.ts</p>
+    <p>完整检索：ui/limiter.ts · mix/limiter.ts · mix/master.ts</p><p>标识符增强：ui/limiter.ts · mix/limiter.ts · mix/master.ts</p>
+    <p>增强后首条依据：boundGain → boundGain · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 片尾淡出不够平滑，检查剩余帧换算系数和应用到采样值的渲染函数。</summary>
+    <p>sounddesk-ts / 目标：mix/fade.ts · mix/render.ts</p>
+    <p>完整检索：ui/fade.ts · mix/fade.ts · mix/render.ts</p><p>标识符增强：ui/fade.ts · mix/fade.ts · mix/render.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 左右声道平移时，如何把单路信号按比例分到两边？</summary>
+    <p>sounddesk-ts / 目标：mix/pan.ts</p>
+    <p>完整检索：mix/limiter.ts · ui/limiter.ts · mix/master.ts</p><p>标识符增强：mix/limiter.ts · ui/limiter.ts · mix/master.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 无声输入时 gainToDb 会返回负无穷，找到这个对数换算函数。</summary>
+    <p>sounddesk-ts / 目标：mix/levels.ts</p>
+    <p>完整检索：mix/levels.ts · ui/limiter.ts · mix/limiter.ts</p><p>标识符增强：mix/levels.ts · ui/limiter.ts · mix/limiter.ts</p>
+    <p>增强后首条依据：gainToDb → gainToDb · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 音轨搜索需要忽略大小写，当前标题筛选实现在哪？</summary>
+    <p>sounddesk-ts / 目标：ui/catalog.ts</p>
+    <p>完整检索：ui/catalog.ts</p><p>标识符增强：ui/catalog.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 网格吸附算法需要增加第三个坐标，请同时定位 snapToGrid 函数和它引用的点类型。</summary>
+    <p>canvas-ts / 目标：src/geometry/snap.ts · src/geometry/point.ts</p>
+    <p>完整检索：ui/toolbar.ts · src/geometry/snap.ts · src/geometry/index.ts</p><p>标识符增强：ui/toolbar.ts · src/geometry/snap.ts · src/geometry/index.ts</p>
+    <p>增强后首条依据：snapToGrid → snapToGrid · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 拖拽完成后默认间隔从八改为四，找 drop 的入口及验证对齐结果的测试。</summary>
+    <p>canvas-ts / 目标：src/drag.ts · tests/drag.test.ts</p>
+    <p>完整检索：src/drag.ts · tests/drag.test.ts · src/geometry/snap.ts</p><p>标识符增强：src/drag.ts · tests/drag.test.ts · src/geometry/snap.ts</p>
+    <p>增强后首条依据：drop → drop · symbol / compact +7</p></details><details><summary><small class="d0">持平</small> 定位把吸附函数以 align 名字重新导出的几何模块入口。</summary>
+    <p>canvas-ts / 目标：src/geometry/index.ts</p>
+    <p>完整检索：ui/menu.ts · src/drag.ts · src/geometry/index.ts</p><p>标识符增强：ui/menu.ts · src/drag.ts · src/geometry/index.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 导出矢量图时，哪里在拼装 SVG 外层元素，而非菜单文案？</summary>
+    <p>canvas-ts / 目标：src/export.ts</p>
+    <p>完整检索：src/export.ts · ui/menu.ts</p><p>标识符增强：src/export.ts · ui/menu.ts</p>
+    <p>增强后首条依据：无额外加分</p></details><details><summary><small class="d0">持平</small> 画布缩放以后，如何将屏幕横坐标转成世界坐标？</summary>
+    <p>canvas-ts / 目标：src/view.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：无结果</p>
+    <p>增强后首条依据：无额外加分</p></details></section><section id="joined"><h2>机械变体 · 去分隔符 <small>2 个合成项目</small></h2>
+    <p>正题 17 · 负控 0　首位命中改善 <b>17</b> 题，退步 <b>0</b> 题。</p>
+    <div tabindex="0" role="region" aria-label="机械变体 · 去分隔符指标"><table>
+    <thead><tr><th>排序方式</th><th>首位命中</th><th>Recall@3</th><th>MRR@8</th><th>负控误命中</th></tr></thead>
+    <tbody><tr><th scope="row">完整检索</th><td>0/17</td>
+        <td>0.00%</td><td>0.0000</td><td>—</td></tr><tr><th scope="row">标识符增强</th><td>17/17</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉名称归一</th><td>0/17</td>
+        <td>0.00%</td><td>0.0000</td><td>—</td></tr><tr><th scope="row">去掉首字母</th><td>17/17</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉纠错</th><td>17/17</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉路径后缀</th><td>17/17</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr></tbody></table></div>
+    <h3>逐题核对 <small>点击展开前三个文件，变化项优先</small></h3>
+    <details><summary><small class="d1">改善</small> duplexsheetcount</summary>
+    <p>pressroom-py / 目标：press/sheets.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/sheets.py</p>
+    <p>增强后首条依据：duplexsheetcount → duplex_sheet_count · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> fitspapertray</summary>
+    <p>pressroom-py / 目标：press/preflight.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/preflight.py</p>
+    <p>增强后首条依据：fitspapertray → fits_paper_tray · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> jobqrpayload</summary>
+    <p>pressroom-py / 目标：press/marks.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/marks.py</p>
+    <p>增强后首条依据：jobqrpayload → job_qr_payload · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> papertraywarning</summary>
+    <p>pressroom-py / 目标：press/tray_sensor.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/tray_sensor.py</p>
+    <p>增强后首条依据：papertraywarning → paper_tray_warning · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> releasenext</summary>
+    <p>pressroom-py / 目标：press/dispatch.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/dispatch.py</p>
+    <p>增强后首条依据：releasenext → release_next · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> selectprintjob</summary>
+    <p>pressroom-py / 目标：press/queue.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/queue.py</p>
+    <p>增强后首条依据：selectprintjob → select_print_job · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> spinewidthmm</summary>
+    <p>pressroom-py / 目标：press/binding.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/binding.py</p>
+    <p>增强后首条依据：spinewidthmm → spine_width_mm · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> testoddpagesarenotsharedbetweencopies</summary>
+    <p>pressroom-py / 目标：tests/test_sheets.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：tests/test_sheets.py</p>
+    <p>增强后首条依据：testoddpagesarenotsharedbetweencopies → test_odd_pages_are_not_shared_between_copies · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> tonerreservepct</summary>
+    <p>pressroom-py / 目标：press/toner.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/toner.py</p>
+    <p>增强后首条依据：tonerreservepct → toner_reserve_pct · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> bestfocusposition</summary>
+    <p>observatory-py / 目标：observing/focus.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：observing/focus.py</p>
+    <p>增强后首条依据：bestfocusposition → best_focus_position · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> calibratepixels</summary>
+    <p>observatory-py / 目标：imaging/reduce.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/reduce.py</p>
+    <p>增强后首条依据：calibratepixels → calibrate_pixels · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> normalizeflatfield</summary>
+    <p>observatory-py / 目标：imaging/flat.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/flat.py</p>
+    <p>增强后首条依据：normalizeflatfield → normalize_flat_field · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> readfitsexposure</summary>
+    <p>observatory-py / 目标：formats/fits_header.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：formats/fits_header.py</p>
+    <p>增强后首条依据：readfitsexposure → read_fits_exposure · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> stretchpreview</summary>
+    <p>observatory-py / 目标：formats/thumbnail.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：formats/thumbnail.py</p>
+    <p>增强后首条依据：stretchpreview → stretch_preview · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> subtractdarkframe</summary>
+    <p>observatory-py / 目标：imaging/dark.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/dark.py</p>
+    <p>增强后首条依据：subtractdarkframe → subtract_dark_frame · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> testnegativera</summary>
+    <p>observatory-py / 目标：tests/test_ra.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：tests/test_ra.py</p>
+    <p>增强后首条依据：testnegativera → test_negative_ra · symbol / compact +7</p></details><details><summary><small class="d1">改善</small> wrapradegrees</summary>
+    <p>observatory-py / 目标：catalog/coordinates.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：catalog/coordinates.py</p>
+    <p>增强后首条依据：wrapradegrees → wrap_ra_degrees · symbol / compact +7</p></details></section><section id="acronyms"><h2>机械变体 · 大写首字母 <small>4 个合成项目</small></h2>
+    <p>正题 23 · 负控 0　首位命中改善 <b>23</b> 题，退步 <b>0</b> 题。</p>
+    <div tabindex="0" role="region" aria-label="机械变体 · 大写首字母指标"><table>
+    <thead><tr><th>排序方式</th><th>首位命中</th><th>Recall@3</th><th>MRR@8</th><th>负控误命中</th></tr></thead>
+    <tbody><tr><th scope="row">完整检索</th><td>0/23</td>
+        <td>0.00%</td><td>0.0000</td><td>—</td></tr><tr><th scope="row">标识符增强</th><td>23/23</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉名称归一</th><td>23/23</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉首字母</th><td>0/23</td>
+        <td>0.00%</td><td>0.0000</td><td>—</td></tr><tr><th scope="row">去掉纠错</th><td>23/23</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉路径后缀</th><td>23/23</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr></tbody></table></div>
+    <h3>逐题核对 <small>点击展开前三个文件，变化项优先</small></h3>
+    <details><summary><small class="d1">改善</small> DSC</summary>
+    <p>pressroom-py / 目标：press/sheets.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/sheets.py</p>
+    <p>增强后首条依据：DSC → duplex_sheet_count · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> FPT</summary>
+    <p>pressroom-py / 目标：press/preflight.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/preflight.py</p>
+    <p>增强后首条依据：FPT → fits_paper_tray · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> JQP</summary>
+    <p>pressroom-py / 目标：press/marks.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/marks.py</p>
+    <p>增强后首条依据：JQP → job_qr_payload · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> PTW</summary>
+    <p>pressroom-py / 目标：press/tray_sensor.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/tray_sensor.py</p>
+    <p>增强后首条依据：PTW → paper_tray_warning · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> SPJ</summary>
+    <p>pressroom-py / 目标：press/queue.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/queue.py</p>
+    <p>增强后首条依据：SPJ → select_print_job · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> SWM</summary>
+    <p>pressroom-py / 目标：press/binding.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/binding.py</p>
+    <p>增强后首条依据：SWM → spine_width_mm · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> TOPANSBC</summary>
+    <p>pressroom-py / 目标：tests/test_sheets.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：tests/test_sheets.py</p>
+    <p>增强后首条依据：TOPANSBC → test_odd_pages_are_not_shared_between_copies · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> TRP</summary>
+    <p>pressroom-py / 目标：press/toner.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/toner.py</p>
+    <p>增强后首条依据：TRP → toner_reserve_pct · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> DAH</summary>
+    <p>harbor-ts / 目标：radio/ais.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：radio/ais.ts</p>
+    <p>增强后首条依据：DAH → decodeAISHeading · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> NCS</summary>
+    <p>harbor-ts / 目标：radio/callSign.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：radio/callSign.ts</p>
+    <p>增强后首条依据：NCS → normalizeCallSign · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> UKC</summary>
+    <p>harbor-ts / 目标：port/tideWindow.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：port/tideWindow.ts</p>
+    <p>增强后首条依据：UKC → underKeelClearance · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> VEM</summary>
+    <p>harbor-ts / 目标：port/arrival.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：port/arrival.ts</p>
+    <p>增强后首条依据：VEM → vesselETAMinutes · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> BFP</summary>
+    <p>observatory-py / 目标：observing/focus.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：observing/focus.py</p>
+    <p>增强后首条依据：BFP → best_focus_position · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> NFF</summary>
+    <p>observatory-py / 目标：imaging/flat.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/flat.py</p>
+    <p>增强后首条依据：NFF → normalize_flat_field · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> RFE</summary>
+    <p>observatory-py / 目标：formats/fits_header.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：formats/fits_header.py</p>
+    <p>增强后首条依据：RFE → read_fits_exposure · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> SDF</summary>
+    <p>observatory-py / 目标：imaging/dark.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/dark.py</p>
+    <p>增强后首条依据：SDF → subtract_dark_frame · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> TNR</summary>
+    <p>observatory-py / 目标：tests/test_ra.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：tests/test_ra.py</p>
+    <p>增强后首条依据：TNR → test_negative_ra · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> WRD</summary>
+    <p>observatory-py / 目标：catalog/coordinates.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：catalog/coordinates.py</p>
+    <p>增强后首条依据：WRD → wrap_ra_degrees · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> BDM</summary>
+    <p>mixdesk-ts / 目标：session/tempo.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：session/tempo.ts</p>
+    <p>增强后首条依据：BDM → beatDurationMs · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> FAF</summary>
+    <p>mixdesk-ts / 目标：audio/trim.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：audio/trim.ts</p>
+    <p>增强后首条依据：FAF → firstAudibleFrame · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> FOG</summary>
+    <p>mixdesk-ts / 目标：audio/envelope.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：audio/envelope.ts</p>
+    <p>增强后首条依据：FOG → fadeOutGain · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> ITM</summary>
+    <p>mixdesk-ts / 目标：session/solo.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：session/solo.ts</p>
+    <p>增强后首条依据：ITM → isTrackMuted · symbol / initials +4.5</p></details><details><summary><small class="d1">改善</small> MNTH</summary>
+    <p>mixdesk-ts / 目标：midi/pitch.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：midi/pitch.ts</p>
+    <p>增强后首条依据：MNTH → midiNoteToHz · symbol / initials +4.5</p></details></section><section id="missing"><h2>机械变体 · 拼接后缺一字母 <small>4 个合成项目</small></h2>
+    <p>正题 32 · 负控 0　首位命中改善 <b>32</b> 题，退步 <b>0</b> 题。</p>
+    <div tabindex="0" role="region" aria-label="机械变体 · 拼接后缺一字母指标"><table>
+    <thead><tr><th>排序方式</th><th>首位命中</th><th>Recall@3</th><th>MRR@8</th><th>负控误命中</th></tr></thead>
+    <tbody><tr><th scope="row">完整检索</th><td>0/32</td>
+        <td>0.00%</td><td>0.0000</td><td>—</td></tr><tr><th scope="row">标识符增强</th><td>32/32</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉名称归一</th><td>32/32</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉首字母</th><td>32/32</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉纠错</th><td>0/32</td>
+        <td>0.00%</td><td>0.0000</td><td>—</td></tr><tr><th scope="row">去掉路径后缀</th><td>32/32</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr></tbody></table></div>
+    <h3>逐题核对 <small>点击展开前三个文件，变化项优先</small></h3>
+    <details><summary><small class="d1">改善</small> duplexshetcount</summary>
+    <p>pressroom-py / 目标：press/sheets.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/sheets.py</p>
+    <p>增强后首条依据：duplexshetcount → duplex_sheet_count · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> fitspaertray</summary>
+    <p>pressroom-py / 目标：press/preflight.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/preflight.py</p>
+    <p>增强后首条依据：fitspaertray → fits_paper_tray · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> jobqrpyload</summary>
+    <p>pressroom-py / 目标：press/marks.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/marks.py</p>
+    <p>增强后首条依据：jobqrpyload → job_qr_payload · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> papertrawarning</summary>
+    <p>pressroom-py / 目标：press/tray_sensor.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/tray_sensor.py</p>
+    <p>增强后首条依据：papertrawarning → paper_tray_warning · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> releaenext</summary>
+    <p>pressroom-py / 目标：press/dispatch.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/dispatch.py</p>
+    <p>增强后首条依据：releaenext → release_next · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> selectpintjob</summary>
+    <p>pressroom-py / 目标：press/queue.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/queue.py</p>
+    <p>增强后首条依据：selectpintjob → select_print_job · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> spinewdthmm</summary>
+    <p>pressroom-py / 目标：press/binding.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/binding.py</p>
+    <p>增强后首条依据：spinewdthmm → spine_width_mm · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> testoddpagesarenotharedbetweencopies</summary>
+    <p>pressroom-py / 目标：tests/test_sheets.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：tests/test_sheets.py</p>
+    <p>增强后首条依据：testoddpagesarenotharedbetweencopies → test_odd_pages_are_not_shared_between_copies · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> tonerreervepct</summary>
+    <p>pressroom-py / 目标：press/toner.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：press/toner.py</p>
+    <p>增强后首条依据：tonerreervepct → toner_reserve_pct · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> choosberth</summary>
+    <p>harbor-ts / 目标：port/berth.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：port/berth.ts</p>
+    <p>增强后首条依据：choosberth → chooseBerth · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> decodeaiheading</summary>
+    <p>harbor-ts / 目标：radio/ais.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：radio/ais.ts</p>
+    <p>增强后首条依据：decodeaiheading → decodeAISHeading · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> departreslot</summary>
+    <p>harbor-ts / 目标：port/departure.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：port/departure.ts</p>
+    <p>增强后首条依据：departreslot → departureSlot · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> needsilot</summary>
+    <p>harbor-ts / 目标：port/pilot.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：port/pilot.ts</p>
+    <p>增强后首条依据：needsilot → needsPilot · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> normalizcallsign</summary>
+    <p>harbor-ts / 目标：radio/callSign.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：radio/callSign.ts</p>
+    <p>增强后首条依据：normalizcallsign → normalizeCallSign · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> underkeellearance</summary>
+    <p>harbor-ts / 目标：port/tideWindow.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：port/tideWindow.ts</p>
+    <p>增强后首条依据：underkeellearance → underKeelClearance · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> vesseletminutes</summary>
+    <p>harbor-ts / 目标：port/arrival.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：port/arrival.ts</p>
+    <p>增强后首条依据：vesseletminutes → vesselETAMinutes · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> bestfocuposition</summary>
+    <p>observatory-py / 目标：observing/focus.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：observing/focus.py</p>
+    <p>增强后首条依据：bestfocuposition → best_focus_position · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> calibraepixels</summary>
+    <p>observatory-py / 目标：imaging/reduce.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/reduce.py</p>
+    <p>增强后首条依据：calibraepixels → calibrate_pixels · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> normalizelatfield</summary>
+    <p>observatory-py / 目标：imaging/flat.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/flat.py</p>
+    <p>增强后首条依据：normalizelatfield → normalize_flat_field · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> readfitsxposure</summary>
+    <p>observatory-py / 目标：formats/fits_header.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：formats/fits_header.py</p>
+    <p>增强后首条依据：readfitsxposure → read_fits_exposure · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> stretchreview</summary>
+    <p>observatory-py / 目标：formats/thumbnail.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：formats/thumbnail.py</p>
+    <p>增强后首条依据：stretchreview → stretch_preview · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> subtractarkframe</summary>
+    <p>observatory-py / 目标：imaging/dark.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：imaging/dark.py</p>
+    <p>增强后首条依据：subtractarkframe → subtract_dark_frame · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> testnegtivera</summary>
+    <p>observatory-py / 目标：tests/test_ra.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：tests/test_ra.py</p>
+    <p>增强后首条依据：testnegtivera → test_negative_ra · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> wrapraegrees</summary>
+    <p>observatory-py / 目标：catalog/coordinates.py</p>
+    <p>完整检索：无结果</p><p>标识符增强：catalog/coordinates.py</p>
+    <p>增强后首条依据：wrapraegrees → wrap_ra_degrees · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> beatdurtionms</summary>
+    <p>mixdesk-ts / 目标：session/tempo.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：session/tempo.ts</p>
+    <p>增强后首条依据：beatdurtionms → beatDurationMs · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> channlrms</summary>
+    <p>mixdesk-ts / 目标：audio/meter.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：audio/meter.ts</p>
+    <p>增强后首条依据：channlrms → channelRMS · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> concrta</summary>
+    <p>mixdesk-ts / 目标：tests/pitch.spec.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：tests/pitch.spec.ts</p>
+    <p>增强后首条依据：concrta → concertA · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> fadeotgain</summary>
+    <p>mixdesk-ts / 目标：audio/envelope.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：audio/envelope.ts</p>
+    <p>增强后首条依据：fadeotgain → fadeOutGain · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> firstaudbleframe</summary>
+    <p>mixdesk-ts / 目标：audio/trim.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：audio/trim.ts</p>
+    <p>增强后首条依据：firstaudbleframe → firstAudibleFrame · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> istracmuted</summary>
+    <p>mixdesk-ts / 目标：session/solo.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：session/solo.ts</p>
+    <p>增强后首条依据：istracmuted → isTrackMuted · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> metebar</summary>
+    <p>mixdesk-ts / 目标：ui/meter.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：ui/meter.ts</p>
+    <p>增强后首条依据：metebar → meterBar · symbol / typo +4</p></details><details><summary><small class="d1">改善</small> midinoetohz</summary>
+    <p>mixdesk-ts / 目标：midi/pitch.ts</p>
+    <p>完整检索：无结果</p><p>标识符增强：midi/pitch.ts</p>
+    <p>增强后首条依据：midinoetohz → midiNoteToHz · symbol / typo +4</p></details></section><section id="paths"><h2>机械变体 · 反斜杠路径 <small>4 个合成项目</small></h2>
+    <p>正题 40 · 负控 0　首位命中改善 <b>6</b> 题，退步 <b>0</b> 题。</p>
+    <div tabindex="0" role="region" aria-label="机械变体 · 反斜杠路径指标"><table>
+    <thead><tr><th>排序方式</th><th>首位命中</th><th>Recall@3</th><th>MRR@8</th><th>负控误命中</th></tr></thead>
+    <tbody><tr><th scope="row">完整检索</th><td>34/40</td>
+        <td>97.50%</td><td>0.9146</td><td>—</td></tr><tr><th scope="row">标识符增强</th><td>40/40</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉名称归一</th><td>40/40</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉首字母</th><td>40/40</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉纠错</th><td>40/40</td>
+        <td>100.00%</td><td>1.0000</td><td>—</td></tr><tr><th scope="row">去掉路径后缀</th><td>36/40</td>
+        <td>100.00%</td><td>0.9458</td><td>—</td></tr></tbody></table></div>
+    <h3>逐题核对 <small>点击展开前三个文件，变化项优先</small></h3>
+    <details><summary><small class="d1">改善</small> press\queue.py</summary>
+    <p>pressroom-py / 目标：press/queue.py</p>
+    <p>完整检索：press/dispatch.py · press/queue.py · press/preflight.py</p><p>标识符增强：press/queue.py · press/dispatch.py · press/preflight.py</p>
+    <p>增强后首条依据：press/queue.py → press/queue.py · path / suffix +9</p></details><details><summary><small class="d1">改善</small> press\sheets.py</summary>
+    <p>pressroom-py / 目标：press/sheets.py</p>
+    <p>完整检索：tests/test_sheets.py · press/preflight.py · press/dispatch.py</p><p>标识符增强：press/sheets.py · tests/test_sheets.py · press/preflight.py</p>
+    <p>增强后首条依据：press/sheets.py → press/sheets.py · path / suffix +9</p></details><details><summary><small class="d1">改善</small> fees\pilot.ts</summary>
+    <p>harbor-ts / 目标：fees/pilot.ts</p>
+    <p>完整检索：port/pilot.ts · tests/pilot.spec.ts · fees/pilot.ts</p><p>标识符增强：fees/pilot.ts · port/pilot.ts · tests/pilot.spec.ts</p>
+    <p>增强后首条依据：fees/pilot.ts → fees/pilot.ts · path / suffix +9</p></details><details><summary><small class="d1">改善</small> port\arrival.ts</summary>
+    <p>harbor-ts / 目标：port/arrival.ts</p>
+    <p>完整检索：port/pilot.ts · port/arrival.ts · tests/pilot.spec.ts</p><p>标识符增强：port/arrival.ts · port/pilot.ts · tests/pilot.spec.ts</p>
+    <p>增强后首条依据：port/arrival.ts → port/arrival.ts · path / suffix +9</p></details><details><summary><small class="d1">改善</small> audio\meter.ts</summary>
+    <p>mixdesk-ts / 目标：audio/meter.ts</p>
+    <p>完整检索：ui/meter.ts · audio/meter.ts · audio/envelope.ts</p><p>标识符增强：audio/meter.ts · ui/meter.ts · audio/envelope.ts</p>
+    <p>增强后首条依据：audio/meter.ts → audio/meter.ts · path / suffix +9</p></details><details><summary><small class="d1">改善</small> audio\trim.ts</summary>
+    <p>mixdesk-ts / 目标：audio/trim.ts</p>
+    <p>完整检索：session/labels.ts · audio/trim.ts · ui/meter.ts</p><p>标识符增强：audio/trim.ts · session/labels.ts · ui/meter.ts</p>
+    <p>增强后首条依据：audio/trim.ts → audio/trim.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> press\alerts.py</summary>
+    <p>pressroom-py / 目标：press/alerts.py</p>
+    <p>完整检索：press/alerts.py · press/marks.py · press/dispatch.py</p><p>标识符增强：press/alerts.py · press/marks.py · press/dispatch.py</p>
+    <p>增强后首条依据：press/alerts.py → press/alerts.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> press\binding.py</summary>
+    <p>pressroom-py / 目标：press/binding.py</p>
+    <p>完整检索：press/binding.py · press/marks.py · press/dispatch.py</p><p>标识符增强：press/binding.py · press/marks.py · press/dispatch.py</p>
+    <p>增强后首条依据：press/binding.py → press/binding.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> press\dispatch.py</summary>
+    <p>pressroom-py / 目标：press/dispatch.py</p>
+    <p>完整检索：press/dispatch.py · press/preflight.py · press/queue.py</p><p>标识符增强：press/dispatch.py · press/preflight.py · press/queue.py</p>
+    <p>增强后首条依据：press/dispatch.py → press/dispatch.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> press\marks.py</summary>
+    <p>pressroom-py / 目标：press/marks.py</p>
+    <p>完整检索：press/marks.py · press/dispatch.py · press/preflight.py</p><p>标识符增强：press/marks.py · press/dispatch.py · press/preflight.py</p>
+    <p>增强后首条依据：press/marks.py → press/marks.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> press\preflight.py</summary>
+    <p>pressroom-py / 目标：press/preflight.py</p>
+    <p>完整检索：press/preflight.py · press/dispatch.py · press/sheets.py</p><p>标识符增强：press/preflight.py · press/dispatch.py · press/sheets.py</p>
+    <p>增强后首条依据：press/preflight.py → press/preflight.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> press\toner.py</summary>
+    <p>pressroom-py / 目标：press/toner.py</p>
+    <p>完整检索：press/toner.py · press/marks.py · press/dispatch.py</p><p>标识符增强：press/toner.py · press/marks.py · press/dispatch.py</p>
+    <p>增强后首条依据：press/toner.py → press/toner.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> press\tray_sensor.py</summary>
+    <p>pressroom-py / 目标：press/tray_sensor.py</p>
+    <p>完整检索：press/tray_sensor.py · press/preflight.py · press/dispatch.py</p><p>标识符增强：press/tray_sensor.py · press/preflight.py · press/dispatch.py</p>
+    <p>增强后首条依据：press/tray_sensor.py → press/tray_sensor.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> tests\test_sheets.py</summary>
+    <p>pressroom-py / 目标：tests/test_sheets.py</p>
+    <p>完整检索：tests/test_sheets.py · press/sheets.py · press/preflight.py</p><p>标识符增强：tests/test_sheets.py · press/sheets.py · press/preflight.py</p>
+    <p>增强后首条依据：tests/test_sheets.py → tests/test_sheets.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> fees\mooring.ts</summary>
+    <p>harbor-ts / 目标：fees/mooring.ts</p>
+    <p>完整检索：fees/mooring.ts · fees/pilot.ts</p><p>标识符增强：fees/mooring.ts · fees/pilot.ts</p>
+    <p>增强后首条依据：fees/mooring.ts → fees/mooring.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> port\berth.ts</summary>
+    <p>harbor-ts / 目标：port/berth.ts</p>
+    <p>完整检索：port/berth.ts · port/arrival.ts · port/departure.ts</p><p>标识符增强：port/berth.ts · port/arrival.ts · port/departure.ts</p>
+    <p>增强后首条依据：port/berth.ts → port/berth.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> port\departure.ts</summary>
+    <p>harbor-ts / 目标：port/departure.ts</p>
+    <p>完整检索：port/departure.ts · port/arrival.ts · port/berth.ts</p><p>标识符增强：port/departure.ts · port/arrival.ts · port/berth.ts</p>
+    <p>增强后首条依据：port/departure.ts → port/departure.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> port\pilot.ts</summary>
+    <p>harbor-ts / 目标：port/pilot.ts</p>
+    <p>完整检索：port/pilot.ts · tests/pilot.spec.ts · port/arrival.ts</p><p>标识符增强：port/pilot.ts · fees/pilot.ts · tests/pilot.spec.ts</p>
+    <p>增强后首条依据：port/pilot.ts → port/pilot.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> port\tideWindow.ts</summary>
+    <p>harbor-ts / 目标：port/tideWindow.ts</p>
+    <p>完整检索：port/tideWindow.ts · port/arrival.ts · port/berth.ts</p><p>标识符增强：port/tideWindow.ts · port/arrival.ts · port/berth.ts</p>
+    <p>增强后首条依据：port/tideWindow.ts → port/tideWindow.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> radio\ais.ts</summary>
+    <p>harbor-ts / 目标：radio/ais.ts</p>
+    <p>完整检索：radio/ais.ts · radio/callSign.ts</p><p>标识符增强：radio/ais.ts · radio/callSign.ts</p>
+    <p>增强后首条依据：radio/ais.ts → radio/ais.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> radio\callSign.ts</summary>
+    <p>harbor-ts / 目标：radio/callSign.ts</p>
+    <p>完整检索：radio/callSign.ts · radio/ais.ts</p><p>标识符增强：radio/callSign.ts · radio/ais.ts</p>
+    <p>增强后首条依据：radio/callSign.ts → radio/callSign.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> tests\pilot.spec.ts</summary>
+    <p>harbor-ts / 目标：tests/pilot.spec.ts</p>
+    <p>完整检索：tests/pilot.spec.ts · port/pilot.ts · port/arrival.ts</p><p>标识符增强：tests/pilot.spec.ts · port/pilot.ts · fees/pilot.ts</p>
+    <p>增强后首条依据：tests/pilot.spec.ts → tests/pilot.spec.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> catalog\coordinates.py</summary>
+    <p>observatory-py / 目标：catalog/coordinates.py</p>
+    <p>完整检索：catalog/coordinates.py · tests/test_ra.py · catalog/quality.py</p><p>标识符增强：catalog/coordinates.py · tests/test_ra.py · catalog/quality.py</p>
+    <p>增强后首条依据：catalog/coordinates.py → catalog/coordinates.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> catalog\quality.py</summary>
+    <p>observatory-py / 目标：catalog/quality.py</p>
+    <p>完整检索：catalog/quality.py · imaging/quality.py · tests/test_ra.py</p><p>标识符增强：catalog/quality.py · imaging/quality.py · tests/test_ra.py</p>
+    <p>增强后首条依据：catalog/quality.py → catalog/quality.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> formats\fits_header.py</summary>
+    <p>observatory-py / 目标：formats/fits_header.py</p>
+    <p>完整检索：formats/fits_header.py · formats/thumbnail.py</p><p>标识符增强：formats/fits_header.py · formats/thumbnail.py</p>
+    <p>增强后首条依据：formats/fits_header.py → formats/fits_header.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> formats\thumbnail.py</summary>
+    <p>observatory-py / 目标：formats/thumbnail.py</p>
+    <p>完整检索：formats/thumbnail.py · formats/fits_header.py</p><p>标识符增强：formats/thumbnail.py · formats/fits_header.py</p>
+    <p>增强后首条依据：formats/thumbnail.py → formats/thumbnail.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> imaging\dark.py</summary>
+    <p>observatory-py / 目标：imaging/dark.py</p>
+    <p>完整检索：imaging/dark.py · imaging/reduce.py · imaging/flat.py</p><p>标识符增强：imaging/dark.py · imaging/reduce.py · imaging/flat.py</p>
+    <p>增强后首条依据：imaging/dark.py → imaging/dark.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> imaging\flat.py</summary>
+    <p>observatory-py / 目标：imaging/flat.py</p>
+    <p>完整检索：imaging/flat.py · imaging/reduce.py · imaging/dark.py</p><p>标识符增强：imaging/flat.py · imaging/reduce.py · imaging/dark.py</p>
+    <p>增强后首条依据：imaging/flat.py → imaging/flat.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> imaging\quality.py</summary>
+    <p>observatory-py / 目标：imaging/quality.py</p>
+    <p>完整检索：imaging/quality.py · imaging/reduce.py · catalog/quality.py</p><p>标识符增强：imaging/quality.py · catalog/quality.py · imaging/reduce.py</p>
+    <p>增强后首条依据：imaging/quality.py → imaging/quality.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> imaging\reduce.py</summary>
+    <p>observatory-py / 目标：imaging/reduce.py</p>
+    <p>完整检索：imaging/reduce.py · imaging/dark.py · imaging/flat.py</p><p>标识符增强：imaging/reduce.py · imaging/dark.py · imaging/flat.py</p>
+    <p>增强后首条依据：imaging/reduce.py → imaging/reduce.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> observing\focus.py</summary>
+    <p>observatory-py / 目标：observing/focus.py</p>
+    <p>完整检索：observing/focus.py</p><p>标识符增强：observing/focus.py</p>
+    <p>增强后首条依据：observing/focus.py → observing/focus.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> tests\test_ra.py</summary>
+    <p>observatory-py / 目标：tests/test_ra.py</p>
+    <p>完整检索：tests/test_ra.py · catalog/coordinates.py</p><p>标识符增强：tests/test_ra.py · catalog/coordinates.py</p>
+    <p>增强后首条依据：tests/test_ra.py → tests/test_ra.py · path / suffix +9</p></details><details><summary><small class="d0">持平</small> audio\envelope.ts</summary>
+    <p>mixdesk-ts / 目标：audio/envelope.ts</p>
+    <p>完整检索：audio/envelope.ts · ui/meter.ts · audio/meter.ts</p><p>标识符增强：audio/envelope.ts · ui/meter.ts · audio/meter.ts</p>
+    <p>增强后首条依据：audio/envelope.ts → audio/envelope.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> midi\pitch.ts</summary>
+    <p>mixdesk-ts / 目标：midi/pitch.ts</p>
+    <p>完整检索：midi/pitch.ts · tests/pitch.spec.ts · midi/velocity.ts</p><p>标识符增强：midi/pitch.ts · tests/pitch.spec.ts · midi/velocity.ts</p>
+    <p>增强后首条依据：midi/pitch.ts → midi/pitch.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> midi\velocity.ts</summary>
+    <p>mixdesk-ts / 目标：midi/velocity.ts</p>
+    <p>完整检索：midi/velocity.ts · midi/pitch.ts · tests/pitch.spec.ts</p><p>标识符增强：midi/velocity.ts · midi/pitch.ts · tests/pitch.spec.ts</p>
+    <p>增强后首条依据：midi/velocity.ts → midi/velocity.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> session\labels.ts</summary>
+    <p>mixdesk-ts / 目标：session/labels.ts</p>
+    <p>完整检索：session/labels.ts · session/solo.ts · session/tempo.ts</p><p>标识符增强：session/labels.ts · session/solo.ts · session/tempo.ts</p>
+    <p>增强后首条依据：session/labels.ts → session/labels.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> session\solo.ts</summary>
+    <p>mixdesk-ts / 目标：session/solo.ts</p>
+    <p>完整检索：session/solo.ts · session/labels.ts · session/tempo.ts</p><p>标识符增强：session/solo.ts · session/labels.ts · session/tempo.ts</p>
+    <p>增强后首条依据：session/solo.ts → session/solo.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> session\tempo.ts</summary>
+    <p>mixdesk-ts / 目标：session/tempo.ts</p>
+    <p>完整检索：session/tempo.ts · session/labels.ts · session/solo.ts</p><p>标识符增强：session/tempo.ts · session/labels.ts · session/solo.ts</p>
+    <p>增强后首条依据：session/tempo.ts → session/tempo.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> tests\pitch.spec.ts</summary>
+    <p>mixdesk-ts / 目标：tests/pitch.spec.ts</p>
+    <p>完整检索：tests/pitch.spec.ts · midi/pitch.ts</p><p>标识符增强：tests/pitch.spec.ts · midi/pitch.ts</p>
+    <p>增强后首条依据：tests/pitch.spec.ts → tests/pitch.spec.ts · path / suffix +9</p></details><details><summary><small class="d0">持平</small> ui\meter.ts</summary>
+    <p>mixdesk-ts / 目标：ui/meter.ts</p>
+    <p>完整检索：ui/meter.ts · audio/meter.ts</p><p>标识符增强：ui/meter.ts · audio/meter.ts</p>
+    <p>增强后首条依据：ui/meter.ts → ui/meter.ts · path / suffix +9</p></details></section></main></body></html>

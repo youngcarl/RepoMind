@@ -1,0 +1,13 @@
+# Ephemeral integration test only. Production uses the normal health intervals.
+services:
+  db:
+    healthcheck:
+      interval: 2s
+  api:
+    image: repomind-qa:local
+    healthcheck:
+      interval: 2s
+  worker:
+    image: repomind-qa:local
+    healthcheck:
+      interval: 2s

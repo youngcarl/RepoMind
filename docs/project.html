@@ -1,0 +1,149 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>RepoMind · 可追溯的代码变更 Agent</title>
+<style>
+  * {box-sizing:border-box}
+  :root {--ink:#112b2d;--text:#2c4446;--green:#006e57;--rule:#ccdcd7;--rust:#af3d21;--mono:Consolas,monospace}
+  body {margin:0;background:#e8eeeb;color:var(--text);font:15px/1.65 "Segoe UI","Microsoft YaHei","PingFang SC",sans-serif}
+  main {max-width:814px;margin:28px auto;background:white;padding:38px 46px 32px;box-shadow:0 3px 28px #153d3015}
+  p,h1,h2,h3,figure,dl,dd {margin:0}
+  a {color:var(--green);text-underline-offset:4px;text-decoration-thickness:1px}
+  a:focus-visible {outline:3px solid var(--rust);outline-offset:4px}
+  code,.label,small {font-family:var(--mono)}
+  .label,small {font-size:12px;letter-spacing:1.4px}
+  .top,.stack,footer {display:flex;gap:12px;align-items:center;justify-content:space-between}
+  .top {color:var(--green);padding-bottom:14px;border-bottom:2px solid}
+  .top span {display:flex;align-items:center;gap:10px;font-weight:600}
+  .top span:last-child {color:var(--text);font-size:13px}
+  header {padding:23px 0 18px}
+  h1 {font-size:23px;line-height:1.25;color:var(--ink);letter-spacing:-.4px}
+  h1 b {font:750 48px/1.14 "Segoe UI",Arial,sans-serif;letter-spacing:-2.5px;display:inline-block;margin-right:15px}
+  header p {margin-top:10px;font-size:16px}
+  .stack {font:600 13px/1.6 var(--mono);color:var(--green);flex-wrap:wrap;gap:3px 15px;margin-top:13px}
+  .case {padding:19px 22px;background:#f4f8f6;border:1px solid var(--rule);border-radius:10px}
+  h2 {font-size:19px;color:var(--ink);letter-spacing:.2px}
+  .label {color:var(--green);font-weight:700;margin-right:10px}
+  .case>p {margin-top:4px;font-size:14px}
+  .example {display:grid;grid-template-columns:1.25fr 1fr;gap:26px;margin:15px 0;align-items:center}
+  .code {overflow-wrap:anywhere;font-size:14px}
+  .code b {color:var(--rust)}
+  .code strong {color:var(--green)}
+  .code code {display:block;line-height:1.85}
+  .code .path {border-bottom:1px solid var(--rule);color:#486362;padding-bottom:5px;margin-bottom:6px;font-size:13px}
+  figure {border-left:1px solid var(--rule);padding-left:19px}
+  figure svg {display:block;width:100%;max-height:88px}
+  .takeaway {padding-top:11px;border-top:1px solid var(--rule)}
+  .takeaway b {color:var(--ink)}
+  .work {padding:19px 0 17px}
+  .work dl {display:grid;grid-template-columns:94px auto;gap:12px 16px;margin-top:11px;font-size:14px}
+  dt {color:var(--green);font-weight:650}
+  .evidence {border-top:1px solid var(--rule);padding-top:16px}
+  .scores {display:grid;grid-template-columns:repeat(3,1fr);margin:11px 0 10px;gap:18px}
+  .scores div+div {border-left:1px solid var(--rule);padding-left:18px}
+  .scores dt {font-size:14px;color:var(--ink)}
+  .scores dd {font-size:13px;margin-top:3px;line-height:1.55}
+  .scores b {display:block;font-size:29px;line-height:1.35;color:var(--green);font-variant-numeric:tabular-nums}
+  .limits {font-size:13px;color:#476265}
+  footer {margin-top:18px;border-top:2px solid var(--green);padding-top:13px;font-size:13px;flex-wrap:wrap}
+  footer span {color:var(--ink);font-weight:600}
+  footer a {white-space:nowrap}
+  @media screen and (max-width:720px) {
+    main {margin:0;padding:24px 20px;box-shadow:none}
+    .top {gap:8px;flex-wrap:wrap}
+    small {font-size:11px;letter-spacing:.8px}
+    h1 b {display:block;margin-bottom:6px;font-size:44px}
+    h1 {font-size:21px}
+    .stack {justify-content:flex-start}
+    .case {padding:16px}
+    .example,.scores,.work dl {grid-template-columns:1fr;gap:9px}
+    .label {display:block;margin-bottom:5px}
+    figure {border:0;padding:4px 0}
+    .work dd+dt {margin-top:5px}
+    .work dt {margin-bottom:-6px}
+    .scores div+div {border:0;border-top:1px solid var(--rule);padding:10px 0 0}
+    .scores b {display:inline;margin-right:12px;font-size:23px}
+    footer {justify-content:flex-start;gap:12px 18px}
+    footer span {width:100%}
+  }
+  @page {size:A4;margin:12mm 13mm}
+  @media print {
+    body {background:white;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+    main {max-width:none;margin:0;padding:0;box-shadow:none}
+    h1 b {font-size:45px}
+    header {padding:18px 0 14px}
+    .case {padding:16px 19px}
+    .work {padding:16px 0}
+    footer a {display:none}
+    footer::after {content:"README.md  /  docs/portfolio.md";font:12px var(--mono)}
+  }
+</style>
+</head>
+<body>
+<main>
+  <div class="top">
+    <span><svg width="28" height="28" viewBox="0 0 28 28" aria-hidden="true"><g stroke="currentColor" stroke-width="2.6" fill="none"><path d="M6 9v10m0-1c0-7 15-1 15-9"/><circle cx="6" cy="6" r="3"/><circle cx="6" cy="22" r="3"/><circle cx="21" cy="6" r="3"/></g></svg><small>DEVELOPER TOOLS</small></span>
+    <span>个人项目 · AI 辅助开发</span>
+  </div>
+  <header>
+    <h1><b>RepoMind</b>可追溯的代码变更 Agent</h1>
+    <p>从中文需求定位源码，生成可验证的补丁。评审人可以逐行检查：模型请求里有哪些代码，哪些位置被修改，哪些检查通过或跳过。</p>
+    <div class="stack"><span>Python 3.12</span><span>FastAPI</span><span>LangGraph</span><span>PostgreSQL</span><span>React + TypeScript</span><span>Docker</span></div>
+  </header>
+  <section class="case">
+    <h2><span class="label">01 / CASE</span>现有测试全部通过，为什么还要退回补丁？</h2>
+    <p>连续两次<b>严格高于</b>上限才告警。下面这份合成提案多写了一个等号。</p>
+    <div class="example">
+      <div class="code">
+        <code class="path">sensor_alarm.py · first_alarm()</code>
+        <code><b>提案　value &gt;= limit</b></code>
+        <code><strong>修正　value &gt; limit</strong></code>
+      </div>
+      <figure>
+        <svg viewBox="0 0 245 88" role="img" aria-label="三次读数依次为九、八、九，第二次读数正好等于上限八，因此中断连续计数。">
+          <g font-family="Consolas,monospace" text-anchor="middle" font-size="14">
+            <path d="M4 56H241" stroke="#69817a" stroke-width="1.3" stroke-dasharray="4 4"/>
+            <path d="M36 23L122 56L208 23" stroke="#006e57" stroke-width="2.5" fill="none"/>
+            <circle cx="36" cy="23" r="5" fill="#006e57"/><circle cx="208" cy="23" r="5" fill="#006e57"/>
+            <circle cx="122" cy="56" r="5.5" fill="white" stroke="#af3d21" stroke-width="3"/>
+            <text x="36" y="13" fill="#112b2d">9</text><text x="208" y="13" fill="#112b2d">9</text>
+            <text x="122" y="40" fill="#af3d21">8</text>
+            <text x="122" y="81" fill="#af3d21" font-family="sans-serif" font-size="13">等于上限，重新计数</text>
+          </g>
+        </svg>
+      </figure>
+    </div>
+    <p class="takeaway"><b>容器实测：</b>错误提案通过 3/3 项已有测试，却只通过 3/4 项隐藏测试。对读数 <code>[9, 8, 9]</code>，它在第二次采样就触发了告警，正确行为是始终不告警。</p>
+  </section>
+  <section class="work">
+    <h2><span class="label">02 / DESIGN</span>从需求到交付的三道检查</h2>
+    <dl>
+      <dt>限制模型输入</dt>
+      <dd>按授权文件建立索引，结合 AST、BM25 和依赖图检索。提交前预览上下文；逐次记录规划、编辑和修正请求覆盖的源码区间，显示点名函数的覆盖程度。</dd>
+      <dt>验证修改依据</dt>
+      <dd>LangGraph 编排选文件、精确替换和静态检查。校验失败最多修正一次。把补丁区块映射到原始快照，标出测试断言减少和调用参数不兼容等风险。</dd>
+      <dt>分离审批权限</dt>
+      <dd>用 PostgreSQL 租约和幂等键管理任务，用条件更新处理并发评审。人工批准后才可导出补丁与 PR 草稿，支持离线复核，不直接写入原仓库。</dd>
+    </dl>
+  </section>
+  <section class="evidence">
+    <h2><span class="label">03 / EVIDENCE</span>可复现的工程结果</h2>
+    <dl class="scores">
+      <div><dt><b>81.25%</b>检索宏平均 Recall@3</dt><dd>4 个合成仓库、16 道中文题。12 题首位命中，1 题排第二，3 题未命中。</dd></div>
+      <div><dt><b>30 / 30</b>每种协议的回归通过数</dt><dd>分别模拟 OpenAI 和 Anthropic 接口，每组含 15 条预期失败。</dd></div>
+      <div><dt><b>1 / 6</b>并发评审成功提交</dt><dd>同一任务收到 6 次评审请求，1 次生效，5 次返回 409 冲突。</dd></div>
+    </dl>
+    <p class="limits">演示使用固定提案，模型推理只走远程 API。以上为合成样例和集成测试结果，不代表模型准确率或线上负载。</p>
+  </section>
+  <footer>
+    <span>演示入口 · RepoMind.cmd → 评审挑战</span>
+    <a href="../web/public/agentbench-openai.html">离线验收报告</a>
+    <a href="retrieval-eval.md">检索实验</a>
+    <a href="portfolio.md">简历与答辩</a>
+  </footer>
+</main>
+</body>
+</html>

@@ -1,0 +1,320 @@
+{
+  "locked_at": "2026-12-25T04:31:21+00:00",
+  "plan": {
+    "rule": "same-file/exclude-project-main/sha256(id+NUL+node)/first5/v1",
+    "manifest_sha256": "36ea0b97b325a895f71a7c1186e2086f147a11b9679760dabc9fea1ffb3d83ee",
+    "dataset_sha256": "f7f1396965cde9e7cd758a5062c4a198853d032aa22f468a041e66fd4cd5f9bb",
+    "nodes": {
+      "pallets__flask-5014": [
+        "tests/test_blueprints.py::test_blueprint_prefix_slash[/foo/--/foo/]",
+        "tests/test_blueprints.py::test_empty_url_defaults",
+        "tests/test_blueprints.py::test_blueprint_prefix_slash[-/bar-/bar]",
+        "tests/test_blueprints.py::test_app_url_processors",
+        "tests/test_blueprints.py::test_nested_callback_order"
+      ],
+      "sympy__sympy-24661": [
+        "sympy/parsing/tests/test_sympy_parser.py::test_split_symbols_function",
+        "sympy/parsing/tests/test_sympy_parser.py::test_repeated_dot_only",
+        "sympy/parsing/tests/test_sympy_parser.py::test_parse_function_issue_3539",
+        "sympy/parsing/tests/test_sympy_parser.py::test_functional_exponent",
+        "sympy/parsing/tests/test_sympy_parser.py::test_unicode_names"
+      ],
+      "sphinx-doc__sphinx-9698": [
+        "tests/test_domain_py.py::test_module_index",
+        "tests/test_domain_py.py::test_pydecoratormethod_signature",
+        "tests/test_domain_py.py::test_parse_annotation_Literal",
+        "tests/test_domain_py.py::test_pyobject_prefix",
+        "tests/test_domain_py.py::test_pyfunction"
+      ],
+      "sympy__sympy-24539": [
+        "sympy/polys/tests/test_rings.py::test_PolyElement_gff_list",
+        "sympy/polys/tests/test_rings.py::test_PolyElement_leading_term",
+        "sympy/polys/tests/test_rings.py::test_PolyElement_shift",
+        "sympy/polys/tests/test_rings.py::test_PolyElement_compose",
+        "sympy/polys/tests/test_rings.py::test_PolyElement_deflate"
+      ],
+      "sphinx-doc__sphinx-9367": [
+        "tests/test_pycode_ast.py::test_unparse[object()-object()]",
+        "tests/test_pycode_ast.py::test_unparse_py38[1_000_000-1_000_000]",
+        "tests/test_pycode_ast.py::test_unparse['str'-'str']",
+        "tests/test_pycode_ast.py::test_unparse[b'bytes'-b'bytes']",
+        "tests/test_pycode_ast.py::test_unparse[1234-1234_0]"
+      ],
+      "sympy__sympy-24443": [],
+      "pallets__flask-4045": [
+        "tests/test_blueprints.py::test_add_template_test_with_name",
+        "tests/test_blueprints.py::test_template_global",
+        "tests/test_blueprints.py::test_add_template_filter",
+        "tests/test_blueprints.py::test_template_filter_with_name",
+        "tests/test_blueprints.py::test_add_template_test"
+      ],
+      "sympy__sympy-24213": [
+        "sympy/physics/units/tests/test_quantities.py::test_deprecated_quantity_methods",
+        "sympy/physics/units/tests/test_quantities.py::test_quantity_postprocessing",
+        "sympy/physics/units/tests/test_quantities.py::test_issue_22819",
+        "sympy/physics/units/tests/test_quantities.py::test_eq",
+        "sympy/physics/units/tests/test_quantities.py::test_binary_information"
+      ],
+      "sphinx-doc__sphinx-9320": [
+        "tests/test_quickstart.py::test_extensions",
+        "tests/test_quickstart.py::test_generated_files_eol",
+        "tests/test_quickstart.py::test_quickstart_defaults",
+        "tests/test_quickstart.py::test_do_prompt_with_nonascii",
+        "tests/test_quickstart.py::test_default_filename"
+      ],
+      "sympy__sympy-24066": [
+        "sympy/physics/units/tests/test_quantities.py::test_print",
+        "sympy/physics/units/tests/test_quantities.py::test_Quantity_derivative",
+        "sympy/physics/units/tests/test_quantities.py::test_check_unit_consistency",
+        "sympy/physics/units/tests/test_quantities.py::test_Quantity_definition",
+        "sympy/physics/units/tests/test_quantities.py::test_str_repr"
+      ],
+      "sympy__sympy-23950": [
+        "sympy/sets/tests/test_contains.py::test_issue_10326",
+        "sympy/sets/tests/test_contains.py::test_issue_6194"
+      ],
+      "sphinx-doc__sphinx-9281": [
+        "tests/test_util_inspect.py::test_safe_getattr_with_default",
+        "tests/test_util_inspect.py::test_signature_methods",
+        "tests/test_util_inspect.py::test_signature_from_ast",
+        "tests/test_util_inspect.py::test_frozenset_sorting",
+        "tests/test_util_inspect.py::test_isfunction"
+      ],
+      "pallets__flask-4169": [
+        "tests/test_cli.py::test_prepare_import[a/test-path2-test]",
+        "tests/test_cli.py::test_cli_empty",
+        "tests/test_cli.py::test_run_cert_path",
+        "tests/test_cli.py::test_prepare_import[test/__init__.py-path3-test]",
+        "tests/test_cli.py::test_prepare_import[test-path0-test]"
+      ],
+      "sympy__sympy-23534": [
+        "sympy/core/tests/test_symbol.py::test_Str",
+        "sympy/core/tests/test_symbol.py::test_uniquely_named_symbol_and_Symbol",
+        "sympy/core/tests/test_symbol.py::test_no_len",
+        "sympy/core/tests/test_symbol.py::test_Wild_properties",
+        "sympy/core/tests/test_symbol.py::test_ineq_unequal"
+      ],
+      "sphinx-doc__sphinx-9258": [
+        "tests/test_domain_py.py::test_noindexentry",
+        "tests/test_domain_py.py::test_pyfunction_signature",
+        "tests/test_domain_py.py::test_canonical",
+        "tests/test_domain_py.py::test_pyclassmethod",
+        "tests/test_domain_py.py::test_optional_pyfunction_signature"
+      ],
+      "sympy__sympy-23262": [
+        "sympy/utilities/tests/test_lambdify.py::test_lambdify_mixed_symbol_dummy_args",
+        "sympy/utilities/tests/test_lambdify.py::test_math_transl",
+        "sympy/utilities/tests/test_lambdify.py::test_sqrt",
+        "sympy/utilities/tests/test_lambdify.py::test_issue_12173",
+        "sympy/utilities/tests/test_lambdify.py::test_trig_float"
+      ],
+      "sympy__sympy-22456": [
+        "sympy/codegen/tests/test_ast.py::test_Type__from_expr",
+        "sympy/codegen/tests/test_ast.py::test_Attribute",
+        "sympy/codegen/tests/test_ast.py::test_FunctionCall",
+        "sympy/codegen/tests/test_ast.py::test_CodeBlock_free_symbols",
+        "sympy/codegen/tests/test_ast.py::test_For"
+      ],
+      "pallets__flask-4935": [
+        "tests/test_blueprints.py::test_template_test",
+        "tests/test_blueprints.py::test_add_template_filter",
+        "tests/test_blueprints.py::test_add_template_test",
+        "tests/test_blueprints.py::test_add_template_test_with_name",
+        "tests/test_blueprints.py::test_self_registration"
+      ],
+      "sphinx-doc__sphinx-9230": [
+        "tests/test_domain_py.py::test_resolve_xref_for_properties",
+        "tests/test_domain_py.py::test_pydata_with_union_type_operator",
+        "tests/test_domain_py.py::test_pyfunction",
+        "tests/test_domain_py.py::test_domain_py_find_obj",
+        "tests/test_domain_py.py::test_pyfunction_signature_full_py38"
+      ],
+      "sympy__sympy-21847": [
+        "sympy/polys/tests/test_monomials.py::test_monomial_divides",
+        "sympy/polys/tests/test_monomials.py::test_monomial_pow",
+        "sympy/polys/tests/test_monomials.py::test_monomial_gcd",
+        "sympy/polys/tests/test_monomials.py::test_monomial_div",
+        "sympy/polys/tests/test_monomials.py::test_monomial_lcm"
+      ],
+      "sympy__sympy-21612": [
+        "sympy/printing/tests/test_str.py::test_RootSum",
+        "sympy/printing/tests/test_str.py::test_Poly",
+        "sympy/printing/tests/test_str.py::test_Limit",
+        "sympy/printing/tests/test_str.py::test_Predicate",
+        "sympy/printing/tests/test_str.py::test_AppliedBinaryRelation"
+      ],
+      "sphinx-doc__sphinx-8035": [],
+      "sympy__sympy-21596": [
+        "sympy/sets/tests/test_fancysets.py::test_intersections",
+        "sympy/sets/tests/test_fancysets.py::test_issue_9543",
+        "sympy/sets/tests/test_fancysets.py::test_naturals0",
+        "sympy/sets/tests/test_fancysets.py::test_ImageSet_simplification",
+        "sympy/sets/tests/test_fancysets.py::test_issue_11914"
+      ],
+      "pallets__flask-4160": [
+        "tests/test_json.py::test_jsonify_aware_datetimes[tz2]",
+        "tests/test_json.py::test_json_as_unicode[True-\"\\\\u2603\"]",
+        "tests/test_json.py::test_jsonify_aware_datetimes[tz1]",
+        "tests/test_json.py::test_json_as_unicode[False-\"\\u2603\"]",
+        "tests/test_json.py::test_html_method"
+      ],
+      "sympy__sympy-20916": [],
+      "sphinx-doc__sphinx-7910": [
+        "tests/test_ext_napoleon.py::SkipMemberTest::test_exception_private_doc",
+        "tests/test_ext_napoleon.py::SkipMemberTest::test_exception_private_undoc",
+        "tests/test_ext_napoleon.py::SetupTest::test_unknown_app_type",
+        "tests/test_ext_napoleon.py::SkipMemberTest::test_module_special_doc",
+        "tests/test_ext_napoleon.py::SkipMemberTest::test_module_private_doc"
+      ],
+      "sympy__sympy-20590": [
+        "sympy/core/tests/test_basic.py::test_sorted_args",
+        "sympy/core/tests/test_basic.py::test_as_dummy",
+        "sympy/core/tests/test_basic.py::test_call",
+        "sympy/core/tests/test_basic.py::test_xreplace",
+        "sympy/core/tests/test_basic.py::test_free_symbols_empty"
+      ],
+      "sphinx-doc__sphinx-7889": [
+        "tests/test_ext_autodoc_mock.py::test_abc_MockObject",
+        "tests/test_ext_autodoc_mock.py::test_mock",
+        "tests/test_ext_autodoc_mock.py::test_mock_does_not_follow_upper_modules"
+      ],
+      "sympy__sympy-19346": [
+        "sympy/printing/tests/test_repr.py::test_Wild",
+        "sympy/printing/tests/test_repr.py::test_Dummy_from_Symbol",
+        "sympy/printing/tests/test_repr.py::test_printmethod",
+        "sympy/printing/tests/test_repr.py::test_matrix_expressions",
+        "sympy/printing/tests/test_repr.py::test_FracField"
+      ],
+      "psf__requests-2931": [
+        "test_requests.py::TestCaseInsensitiveDict::test_iter",
+        "test_requests.py::UtilsTestCase::test_is_valid_cidr",
+        "test_requests.py::UtilsTestCase::test_requote_uri_with_unquoted_percents",
+        "test_requests.py::UtilsTestCase::test_requote_uri_properly_requotes",
+        "test_requests.py::TestRequests::test_basic_auth_str_is_always_native"
+      ],
+      "sympy__sympy-24909": [],
+      "sphinx-doc__sphinx-7757": [
+        "tests/test_util_inspect.py::test_isdescriptor",
+        "tests/test_util_inspect.py::test_frozenset_sorting",
+        "tests/test_util_inspect.py::test_safe_getattr_with_property_exception",
+        "tests/test_util_inspect.py::test_dict_customtype",
+        "tests/test_util_inspect.py::test_safe_getattr_with___dict___override"
+      ],
+      "sympy__sympy-24638": [
+        "sympy/matrices/expressions/tests/test_derivatives.py::test_matrix_derivative_vectors_and_scalars",
+        "sympy/matrices/expressions/tests/test_derivatives.py::test_matrix_derivative_non_matrix_result",
+        "sympy/matrices/expressions/tests/test_derivatives.py::test_derivatives_matrix_norms",
+        "sympy/matrices/expressions/tests/test_derivatives.py::test_mixed_deriv_mixed_expressions",
+        "sympy/matrices/expressions/tests/test_derivatives.py::test_derivatives_elementwise_applyfunc"
+      ],
+      "sympy__sympy-22706": [
+        "sympy/printing/tests/test_str.py::test_Integer",
+        "sympy/printing/tests/test_str.py::test_zeta",
+        "sympy/printing/tests/test_str.py::test_GoldenRatio",
+        "sympy/printing/tests/test_str.py::test_Catalan",
+        "sympy/printing/tests/test_str.py::test_Infinity"
+      ],
+      "psf__requests-5414": [
+        "tests/test_requests.py::TestMorselToCookieExpires::test_expires_none",
+        "tests/test_requests.py::TestRequests::test_rewind_body",
+        "tests/test_requests.py::TestCaseInsensitiveDict::test_equality",
+        "tests/test_requests.py::TestRequests::test_proxy_auth_empty_pass",
+        "tests/test_requests.py::TestRequests::test_rewind_partially_read_body"
+      ],
+      "sphinx-doc__sphinx-7748": [
+        "tests/test_ext_autodoc_configs.py::test_autodoc_inherit_docstrings",
+        "tests/test_ext_autodoc_configs.py::test_autodoc_typehints_signature",
+        "tests/test_ext_autodoc_configs.py::test_autodoc_typehints_description",
+        "tests/test_ext_autodoc_configs.py::test_mocked_module_imports",
+        "tests/test_ext_autodoc_configs.py::test_autoclass_content_class"
+      ],
+      "sympy__sympy-21806": [
+        "sympy/algebras/tests/test_quaternion.py::test_quaternion_conversions",
+        "sympy/algebras/tests/test_quaternion.py::test_quaternion_complex_real_addition",
+        "sympy/algebras/tests/test_quaternion.py::test_quaternion_rotation_iss1593",
+        "sympy/algebras/tests/test_quaternion.py::test_quaternion_functions"
+      ],
+      "sympy__sympy-21627": [
+        "sympy/functions/elementary/tests/test_complexes.py::test_issue_4754_derivative_conjugate",
+        "sympy/functions/elementary/tests/test_complexes.py::test_issue_14238",
+        "sympy/functions/elementary/tests/test_complexes.py::test_derivatives_issue_4757",
+        "sympy/functions/elementary/tests/test_complexes.py::test_issue_4035",
+        "sympy/functions/elementary/tests/test_complexes.py::test_Abs_properties"
+      ],
+      "sphinx-doc__sphinx-7440": [
+        "tests/test_domain_std.py::test_glossary_warning",
+        "tests/test_domain_std.py::test_process_doc_handle_figure_caption",
+        "tests/test_domain_std.py::test_process_doc_handle_table_title",
+        "tests/test_domain_std.py::test_disabled_docref",
+        "tests/test_domain_std.py::test_get_full_qualified_name"
+      ],
+      "sympy__sympy-21614": [
+        "sympy/core/tests/test_kind.py::test_mul_kind",
+        "sympy/core/tests/test_kind.py::test_NumberKind",
+        "sympy/core/tests/test_kind.py::test_Add_kind"
+      ],
+      "psf__requests-1142": [
+        "test_requests.py::RequestsTestCase::test_entry_points",
+        "test_requests.py::RequestsTestCase::test_invalid_url",
+        "test_requests.py::RequestsTestCase::test_path_is_not_double_encoded"
+      ],
+      "sphinx-doc__sphinx-9987": [
+        "tests/test_pycode.py::test_ModuleAnalyzer_for_module",
+        "tests/test_pycode.py::test_ModuleAnalyzer_for_file_in_egg",
+        "tests/test_pycode.py::test_ModuleAnalyzer_for_string",
+        "tests/test_pycode.py::test_ModuleAnalyzer_get_module_source",
+        "tests/test_pycode.py::test_ModuleAnalyzer_for_file"
+      ],
+      "sympy__sympy-21208": [
+        "sympy/matrices/expressions/tests/test_matexpr.py::test_addition",
+        "sympy/matrices/expressions/tests/test_matexpr.py::test_free_symbols",
+        "sympy/matrices/expressions/tests/test_matexpr.py::test_simplify_matrix_expressions",
+        "sympy/matrices/expressions/tests/test_matexpr.py::test_MatrixElement_with_values",
+        "sympy/matrices/expressions/tests/test_matexpr.py::test_MatrixElement_doit"
+      ],
+      "sympy__sympy-21055": [
+        "sympy/assumptions/tests/test_refine.py::test_refine_issue_12724",
+        "sympy/assumptions/tests/test_refine.py::test_pow1",
+        "sympy/assumptions/tests/test_refine.py::test_eval_refine",
+        "sympy/assumptions/tests/test_refine.py::test_complex",
+        "sympy/assumptions/tests/test_refine.py::test_re"
+      ],
+      "sphinx-doc__sphinx-9180": [
+        "tests/test_ext_autodoc_automodule.py::test_subclass_of_mocked_object",
+        "tests/test_ext_autodoc_automodule.py::test_automodule_undoc_members"
+      ],
+      "sympy__sympy-20442": [
+        "sympy/physics/units/tests/test_quantities.py::test_quantity_abs",
+        "sympy/physics/units/tests/test_quantities.py::test_Quantity_eq",
+        "sympy/physics/units/tests/test_quantities.py::test_issue_14932",
+        "sympy/physics/units/tests/test_quantities.py::test_quantity_postprocessing",
+        "sympy/physics/units/tests/test_quantities.py::test_abbrev"
+      ],
+      "psf__requests-2873": [
+        "test_requests.py::TestRequests::test_get_auth_from_url_encoded_hashes",
+        "test_requests.py::TestCaseInsensitiveDict::test_getitem",
+        "test_requests.py::TestRequests::test_cookie_as_dict_items",
+        "test_requests.py::TestCaseInsensitiveDict::test_contains",
+        "test_requests.py::TestCaseInsensitiveDict::test_preserve_last_key_case"
+      ],
+      "sympy__sympy-20212": [
+        "sympy/core/tests/test_power.py::test_issue_3449",
+        "sympy/core/tests/test_power.py::test_large_rational",
+        "sympy/core/tests/test_power.py::test_issue_6653",
+        "sympy/core/tests/test_power.py::test_nseries",
+        "sympy/core/tests/test_power.py::test_issue_18509"
+      ],
+      "sphinx-doc__sphinx-10325": [
+        "tests/test_ext_autodoc_automodule.py::test_automodule_undoc_members",
+        "tests/test_ext_autodoc_automodule.py::test_subclass_of_mocked_object"
+      ],
+      "sympy__sympy-19713": [
+        "sympy/polys/tests/test_fields.py::test_FracElement_copy",
+        "sympy/polys/tests/test_fields.py::test_FracElement__lt_le_gt_ge__",
+        "sympy/polys/tests/test_fields.py::test_FracElement___div__",
+        "sympy/polys/tests/test_fields.py::test_FracElement___mul__",
+        "sympy/polys/tests/test_fields.py::test_sfield"
+      ]
+    }
+  }
+}

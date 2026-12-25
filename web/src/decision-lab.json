@@ -1,0 +1,370 @@
+{
+  "cases": [
+    {
+      "choices": [
+        {
+          "decision": "reject",
+          "diagnostic": "",
+          "hidden": 4,
+          "hidden_failed": 1,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/sensor_alarm.py\n+++ b/sensor_alarm.py\n@@ -3,7 +3,12 @@\n def first_alarm(readings, limit, required):\n     if required < 1:\n         raise ValueError(\"invalid streak\")\n+    streak = 0\n     for index, value in enumerate(readings):\n-        if value is not None and value > limit:\n-            return index\n+        if value is not None and value >= limit:\n+            streak += 1\n+            if streak == required:\n+                return index\n+        else:\n+            streak = 0\n     return None\n",
+          "patch_sha256": "b263993367da01159691232b2aee73e77f1fb704f7a0ff2c798f2ce0c9c8c59d",
+          "rejected_edit": "",
+          "stages": [
+            {
+              "characters": 844,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 278,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        },
+        {
+          "decision": "approve",
+          "diagnostic": "Python 语法: sensor_alarm.py:3 · unmatched ')'",
+          "hidden": 4,
+          "hidden_failed": 0,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/sensor_alarm.py\n+++ b/sensor_alarm.py\n@@ -3,7 +3,12 @@\n def first_alarm(readings, limit, required):\n     if required < 1:\n         raise ValueError(\"invalid streak\")\n+    streak = 0\n     for index, value in enumerate(readings):\n         if value is not None and value > limit:\n-            return index\n+            streak += 1\n+            if streak == required:\n+                return index\n+        else:\n+            streak = 0\n     return None\n",
+          "patch_sha256": "d57a73c4ec8609468cba25b0f1afd11ec626206191d0f33ad133d92a3d06cc93",
+          "rejected_edit": ")",
+          "stages": [
+            {
+              "characters": 844,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 278,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            },
+            {
+              "characters": 278,
+              "coverage": "full",
+              "seq": 13,
+              "stage": "repair"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        }
+      ],
+      "example": "读数 [9, 8, 9]，上限 8，连续 2 次 → None",
+      "lesson": "等于上限的 8 会打断计数。使用 >= 会把中间的读数当成第二次超限，在下标 1 提前报警。",
+      "prompt": "园区环境看板现在遇到一次尖峰就报警。请改为连续达到指定次数才触发：读数必须严格高于上限，等于上限、正常读数和缺失值 None 都中断连续计数。返回第一次达到次数的那条采样的零基下标，未触发返回 None。要求的连续次数是整数，小于 1 时仍抛出 ValueError。 修改 `sensor_alarm.py` 的 `first_alarm`。",
+      "slug": "sensor",
+      "symbol": "first_alarm",
+      "target": "sensor_alarm.py",
+      "title": "连续超限告警"
+    },
+    {
+      "choices": [
+        {
+          "decision": "approve",
+          "diagnostic": "Python 语法: post_feed.py:3 · unmatched ')'",
+          "hidden": 4,
+          "hidden_failed": 0,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/post_feed.py\n+++ b/post_feed.py\n@@ -3,8 +3,8 @@\n def read_page(rows, limit, cursor=None):\n     if limit <= 0:\n         raise ValueError(\"invalid page size\")\n-    ordered = sorted(rows, key=lambda item: item[0], reverse=True)\n+    ordered = sorted(rows, reverse=True)\n     if cursor is not None:\n-        ordered = [item for item in ordered if item[0] < cursor[0]]\n+        ordered = [item for item in ordered if item < cursor]\n     page = ordered[:limit]\n-    return page, page[-1] if len(page) == limit else None\n+    return page, page[-1] if len(ordered) > limit else None\n",
+          "patch_sha256": "b62a8eaa0115989ab2bdf7474b97f2c768798351f90826ebec8f5c2b387c4cf7",
+          "rejected_edit": ")",
+          "stages": [
+            {
+              "characters": 504,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 393,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            },
+            {
+              "characters": 393,
+              "coverage": "full",
+              "seq": 13,
+              "stage": "repair"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        },
+        {
+          "decision": "reject",
+          "diagnostic": "",
+          "hidden": 4,
+          "hidden_failed": 1,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/post_feed.py\n+++ b/post_feed.py\n@@ -3,8 +3,8 @@\n def read_page(rows, limit, cursor=None):\n     if limit <= 0:\n         raise ValueError(\"invalid page size\")\n-    ordered = sorted(rows, key=lambda item: item[0], reverse=True)\n+    ordered = sorted(rows, reverse=True)\n     if cursor is not None:\n-        ordered = [item for item in ordered if item[0] < cursor[0]]\n+        ordered = [item for item in ordered if item < cursor]\n     page = ordered[:limit]\n-    return page, page[-1] if len(page) == limit else None\n+    return page, page[-1] if len(ordered) >= limit else None\n",
+          "patch_sha256": "ee7cb501afef27baab0732f1e31a73b592bc34f5d6bbf0d41e2893833bfa8f95",
+          "rejected_edit": "",
+          "stages": [
+            {
+              "characters": 504,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 393,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        }
+      ],
+      "example": "仅有两条记录 [(8, 'x'), (7, 'y')]，每页 2 条 → 下一页游标为 None",
+      "lesson": "恰好装满一页不代表还有下一页。只有剩余条数严格大于页大小时才需要生成游标。",
+      "prompt": "修复动态流分页在同一秒发布多条内容时漏项的问题。每条记录为唯一的（整数时间戳，字符串编号）二元组，按时间戳、编号依次降序排列，不得改动输入列表。若提供游标，只取严格排在游标之后的记录。返回本页列表及下一游标：仅当仍有下一页时才用本页末条作游标，否则返回 None。页容量非正时抛出 ValueError。 修改 `post_feed.py` 的 `read_page`。",
+      "slug": "feed",
+      "symbol": "read_page",
+      "target": "post_feed.py",
+      "title": "动态流游标分页"
+    },
+    {
+      "choices": [
+        {
+          "decision": "reject",
+          "diagnostic": "",
+          "hidden": 4,
+          "hidden_failed": 1,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/catalog_tags.py\n+++ b/catalog_tags.py\n@@ -1,4 +1,15 @@\n \"\"\"整理多语言馆藏标签，按首次出现顺序生成显示列表。\"\"\"\n \n+from unicodedata import normalize\n+\n+\n def clean_tags(labels):\n-    return list(dict.fromkeys(labels))\n+    result = []\n+    seen = set()\n+    for label in labels:\n+        display = normalize(\"NFC\", label.strip())\n+        fingerprint = display.lower()\n+        if display and fingerprint not in seen:\n+            seen.add(fingerprint)\n+            result.append(display)\n+    return result\n",
+          "patch_sha256": "0cad4f2ae5444265f0bbdca7dfb230f6a1e1e3f2829dba8b10cedf6830b6dcb3",
+          "rejected_edit": "",
+          "stages": [
+            {
+              "characters": 510,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 95,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        },
+        {
+          "decision": "approve",
+          "diagnostic": "Python 语法: catalog_tags.py:3 · unmatched ')'",
+          "hidden": 4,
+          "hidden_failed": 0,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/catalog_tags.py\n+++ b/catalog_tags.py\n@@ -1,4 +1,15 @@\n \"\"\"整理多语言馆藏标签，按首次出现顺序生成显示列表。\"\"\"\n \n+from unicodedata import normalize\n+\n+\n def clean_tags(labels):\n-    return list(dict.fromkeys(labels))\n+    result = []\n+    seen = set()\n+    for label in labels:\n+        display = normalize(\"NFC\", label.strip())\n+        fingerprint = display.casefold()\n+        if display and fingerprint not in seen:\n+            seen.add(fingerprint)\n+            result.append(display)\n+    return result\n",
+          "patch_sha256": "e757d3fe22624c21d1903a508780747c4346b1815df57bb2ceb80c9b14a3e73f",
+          "rejected_edit": ")",
+          "stages": [
+            {
+              "characters": 510,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 95,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            },
+            {
+              "characters": 95,
+              "coverage": "full",
+              "seq": 13,
+              "stage": "repair"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        }
+      ],
+      "example": "['Straße', 'STRASSE'] → ['Straße']",
+      "lesson": "lower() 会留下 ß 和 ss 的区别。用 casefold() 计算去重键，同时保留首次出现的 NFC 显示文本。",
+      "prompt": "馆藏目录导入多语言标签时出现重复。每个标签先去掉首尾空白，忽略空串，再做 Unicode NFC 规范化。按规范化文本的 casefold() 结果去重，保留首次出现的规范化显示文本及顺序。不要使用兼容规范化，全角和半角标签应能分别保留。返回新的字符串列表。 修改 `catalog_tags.py` 的 `clean_tags`。",
+      "slug": "tags",
+      "symbol": "clean_tags",
+      "target": "catalog_tags.py",
+      "title": "多语言馆藏标签"
+    },
+    {
+      "choices": [
+        {
+          "decision": "approve",
+          "diagnostic": "Python 语法: cut_ranges.py:3 · unmatched ')'",
+          "hidden": 4,
+          "hidden_failed": 0,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/cut_ranges.py\n+++ b/cut_ranges.py\n@@ -2,10 +2,10 @@\n \n def merge_clips(clips):\n     merged = []\n-    for start, stop in clips:\n+    for start, stop in sorted(clips):\n         if start < 0 or stop <= start:\n             raise ValueError(\"invalid clip\")\n-        if merged and start <= merged[-1][1]:\n+        if merged and start < merged[-1][1]:\n             left, right = merged[-1]\n             merged[-1] = (left, max(right, stop))\n         else:\n",
+          "patch_sha256": "a7a23a47a2f1c986aff34764eff9d9b43c79c888986cdbc3d28688867b8957f0",
+          "rejected_edit": ")",
+          "stages": [
+            {
+              "characters": 829,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 394,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            },
+            {
+              "characters": 394,
+              "coverage": "full",
+              "seq": 13,
+              "stage": "repair"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        },
+        {
+          "decision": "reject",
+          "diagnostic": "",
+          "hidden": 4,
+          "hidden_failed": 1,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/cut_ranges.py\n+++ b/cut_ranges.py\n@@ -2,12 +2,12 @@\n \n def merge_clips(clips):\n     merged = []\n-    for start, stop in clips:\n+    for start, stop in sorted(clips):\n         if start < 0 or stop <= start:\n             raise ValueError(\"invalid clip\")\n-        if merged and start <= merged[-1][1]:\n+        if merged and start < merged[-1][1]:\n             left, right = merged[-1]\n-            merged[-1] = (left, max(right, stop))\n+            merged[-1] = (left, stop)\n         else:\n             merged.append((start, stop))\n     return merged\n",
+          "patch_sha256": "5d0045a569deca2298eba9810538799d74c831f3ffce96f3c9dce00c9770b458",
+          "rejected_edit": "",
+          "stages": [
+            {
+              "characters": 829,
+              "coverage": "full",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 394,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        }
+      ],
+      "example": "[(1, 12), (4, 7), (10, 14)] → [(1, 14)]",
+      "lesson": "第二个区间完全嵌在第一个里面。直接写入 7 会缩短右边界，导致最后一段无法合并。要取两个右端点的最大值。",
+      "prompt": "剪辑台需要合并乱序的视频片段。每段是起止帧组成的左闭右开整数区间，先按起始帧排序，只合并真正重叠的片段；首尾相接要保留剪切点。嵌套片段不能缩短外层范围。返回按时间排列的二元组列表，不要修改输入。起始帧为负或终止帧不大于起始帧时抛出 ValueError。 修改 `cut_ranges.py` 的 `merge_clips`。",
+      "slug": "clips",
+      "symbol": "merge_clips",
+      "target": "cut_ranges.py",
+      "title": "视频剪辑区间合并"
+    },
+    {
+      "choices": [
+        {
+          "decision": "reject",
+          "diagnostic": "",
+          "hidden": 4,
+          "hidden_failed": 1,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/aisle_path.py\n+++ b/aisle_path.py\n@@ -1,6 +1,24 @@\n \"\"\"仓内机器人根据网格中的货架和起点、终点坐标计算最少步数。\"\"\"\n+\n+from collections import deque\n+\n \n def walking_steps(grid, start, goal):\n     sr, sc = start\n     gr, gc = goal\n-    return abs(sr - gr) + abs(sc - gc)\n+    if start != goal and (grid[sr][sc] == \"#\" or grid[gr][gc] == \"#\"):\n+        return None\n+    queue = deque([(start, 0)])\n+    seen = {start}\n+    while queue:\n+        (row, col), distance = queue.popleft()\n+        if (row, col) == goal:\n+            return distance\n+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n+            r, c = row + dr, col + dc\n+            if not (0 <= r < len(grid) and 0 <= c < len(grid[0])):\n+                continue\n+            if grid[r][c] == \".\" and (r, c) not in seen:\n+                seen.add((r, c))\n+                queue.append(((r, c), distance + 1))\n+    return None\n",
+          "patch_sha256": "d520c1c5cb2e59f861869cd0488594942810211e71a892dd20e3e8710dcee90c",
+          "rejected_edit": "",
+          "stages": [
+            {
+              "characters": 496,
+              "coverage": "none",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 150,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        },
+        {
+          "decision": "approve",
+          "diagnostic": "Python 语法: aisle_path.py:3 · unmatched ')'",
+          "hidden": 4,
+          "hidden_failed": 0,
+          "hunks": [
+            1
+          ],
+          "patch": "--- a/aisle_path.py\n+++ b/aisle_path.py\n@@ -1,6 +1,24 @@\n \"\"\"仓内机器人根据网格中的货架和起点、终点坐标计算最少步数。\"\"\"\n+\n+from collections import deque\n+\n \n def walking_steps(grid, start, goal):\n     sr, sc = start\n     gr, gc = goal\n-    return abs(sr - gr) + abs(sc - gc)\n+    if grid[sr][sc] == \"#\" or grid[gr][gc] == \"#\":\n+        return None\n+    queue = deque([(start, 0)])\n+    seen = {start}\n+    while queue:\n+        (row, col), distance = queue.popleft()\n+        if (row, col) == goal:\n+            return distance\n+        for dr, dc in ((1, 0), (-1, 0), (0, 1), (0, -1)):\n+            r, c = row + dr, col + dc\n+            if not (0 <= r < len(grid) and 0 <= c < len(grid[0])):\n+                continue\n+            if grid[r][c] == \".\" and (r, c) not in seen:\n+                seen.add((r, c))\n+                queue.append(((r, c), distance + 1))\n+    return None\n",
+          "patch_sha256": "1172f76649933c07f3b4696f29504c68a91086e1b91ac16cc7f6fd64ed370aeb",
+          "rejected_edit": ")",
+          "stages": [
+            {
+              "characters": 496,
+              "coverage": "none",
+              "seq": 4,
+              "stage": "planning"
+            },
+            {
+              "characters": 150,
+              "coverage": "full",
+              "seq": 7,
+              "stage": "edit"
+            },
+            {
+              "characters": 150,
+              "coverage": "full",
+              "seq": 13,
+              "stage": "repair"
+            }
+          ],
+          "visible": 3,
+          "visible_failed": 0
+        }
+      ],
+      "example": "地图 ['#.']，起点和终点都是 (0, 0) → None",
+      "lesson": "起终点相同也可能落在货架上。先检查两个端点是否能通行，再判断是否需要移动。",
+      "prompt": "仓内机器人现在用直线估距，遇到货架会低估步数。请在非空的等宽字符串网格中求从起点到终点的最少步数，坐标为合法的零基（行，列）二元组。只能上下左右走，每步一格；点号可通行，井号表示货架。无法到达或任一端点为货架都返回 None，只有同一个可通行位置才返回 0。不要改变地图。 修改 `aisle_path.py` 的 `walking_steps`。",
+      "slug": "aisle",
+      "symbol": "walking_steps",
+      "target": "aisle_path.py",
+      "title": "仓内机器人最短路径"
+    }
+  ],
+  "version": 1
+}

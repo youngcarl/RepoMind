@@ -1,0 +1,315 @@
+{
+  "version": "1.1.58",
+  "selection": "四轮中从未通过的案例，状态取最后一次尝试；无候选时不推定语义错误。",
+  "method": "仅静态比较公开问题、项目生产源码与自有候选。症状为人工归类；假设是待验证方向，不是评分失败的已证原因。",
+  "count": 28,
+  "last_outcomes": {
+    "风险检查未通过": 2,
+    "问题未修复": 20,
+    "语法或复杂度检查": 1,
+    "获取失败": 3,
+    "回归测试未通过": 1,
+    "测量异常": 1
+  },
+  "cases": [
+    {
+      "id": "PyCQA__pyflakes-604",
+      "last_outcome": "风险检查未通过",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "稳定顺序",
+      "evidence": "首轮按声明顺序去重；重试还改动了拼接表达式的遍历，末轮止于风险检查。",
+      "hypothesis": "先明确声明顺序和字母顺序的区别，分开核对重复项、拼接与星号导入。"
+    },
+    {
+      "id": "PyCQA__pyflakes-609",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "recovery"
+      ],
+      "symptom": "嵌套作用域",
+      "evidence": "两份候选都给 TypedDict 字段表增加特殊状态；恢复轮改为按参数类型切换注解上下文。",
+      "hypothesis": "检查嵌套、关键字和解包形式下字段名是否仍作普通文本，字段值是否仍能发现缺失类型。"
+    },
+    {
+      "id": "PyCQA__pyflakes-801",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "重试重复",
+      "evidence": "两轮补丁逐字相同，都将推导式中赋值表达式的查找、使用标记和写入切到外层作用域。",
+      "hypothesis": "换一条假设，分别追踪右值读取、绑定替换与未使用变量报告，区分首次赋值和更新已有变量。"
+    },
+    {
+      "id": "asottile__pyupgrade-143",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "改写边界",
+      "evidence": "两轮均识别名为 str 的单参数字面量调用，并各自手写词元删除，未判断该名称是否被局部覆盖。",
+      "hypothesis": "对照原有调用重写器，核对同名变量、字节串、相邻字符串、括号及换行的保留条件。"
+    },
+    {
+      "id": "ekalinin__nodeenv-118",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "兼容路径",
+      "evidence": "首轮保留版本解析并提前处理列表；重试只改为三段数字排序，默认版本解析仍早于列表分支。",
+      "hypothesis": "分开检查版本列表的获取、数值排序和原始字符串输出，确认是否应先走列表分支。"
+    },
+    {
+      "id": "ekalinin__nodeenv-281",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "入口契约",
+      "evidence": "题面希望有安装最新 LTS 的选项，两轮均复用现有 node 参数取值 lts，按返回顺序取首条 LTS。",
+      "hypothesis": "明确独立开关与参数取值、首次匹配与最高版本的区别，再核对选项解析到安装的传递。"
+    },
+    {
+      "id": "ekalinin__nodeenv-329",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "recovery"
+      ],
+      "symptom": "流式读取",
+      "evidence": "首轮分块读取但遇到不完整读取仍抛出；恢复轮保留部分数据并依赖响应头和后续读取判定完整性。",
+      "hypothesis": "区分可继续读取的分块与已截断响应；核对无长度头、提前结束和最终文件指针。"
+    },
+    {
+      "id": "joke2k__faker-671",
+      "last_outcome": "语法或复杂度检查",
+      "candidate_rounds": [
+        "recovery"
+      ],
+      "symptom": "检查中断",
+      "evidence": "唯一候选去掉过去一秒的上界，依赖下层默认的当前时间；末轮止于语法或复杂度检查。",
+      "hypothesis": "先定位具体检查项，再核对同一秒内的起点和时间上界。不能由该状态判断行为。"
+    },
+    {
+      "id": "joke2k__faker-836",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "入口契约",
+      "evidence": "两轮新增 cellphone_number；首轮同时改 msisdn 模板，重试保留原模板。题面举例使用的是现有接口。",
+      "hypothesis": "区分新增专用生成器与改变旧接口，核对项目公开命名及格式约定。"
+    },
+    {
+      "id": "matthewwithanm__python-markdownify-173",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "retry"
+      ],
+      "symptom": "格式契约",
+      "evidence": "候选用三个转换函数手工组合空行与缩进；原有父级流程已经合并相邻换行。",
+      "hypothesis": "追踪短定义、段落定义与连续条目在父级合并后的确切空行、缩进和尾部换行。"
+    },
+    {
+      "id": "matthewwithanm__python-markdownify-36",
+      "last_outcome": "获取失败",
+      "candidate_rounds": [
+        "first"
+      ],
+      "symptom": "格式契约",
+      "evidence": "首轮绕开通常的标签分发，单独构造表格并为无表头表格插入空行；后两轮获取失败。",
+      "hypothesis": "先明确无表头策略和单元格内联规则，再核对自定义转换器是否仍会被调用。"
+    },
+    {
+      "id": "networkx__networkx-1976",
+      "last_outcome": "获取失败",
+      "candidate_rounds": [
+        "first"
+      ],
+      "symptom": "回归风险",
+      "evidence": "首轮同时改动完全图特例、节点配对、闭集枚举和残量网络，并未通过回归；后两轮获取失败。",
+      "hypothesis": "先分离公开方形图的割集有效性与枚举完整性，再逐项检查完全图等原有约定。"
+    },
+    {
+      "id": "networkx__networkx-2532",
+      "last_outcome": "风险检查未通过",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "回归风险",
+      "evidence": "两轮除改用双向邻居，还改变种子集合与自环处理；末轮风险检查未过。",
+      "hypothesis": "先隔离方向性修正，再分别验证指定起始节点、空集合和自环的既有行为。"
+    },
+    {
+      "id": "networkx__networkx-6240",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "重试重复",
+      "evidence": "两轮只改了新增开关的名字，均发出普通回退事件并让后序遍历跳过截断边的回退。",
+      "hypothesis": "比较正常回退和达到深度上限的回退是否需要区分，逐一核对下游消费者。"
+    },
+    {
+      "id": "pre-commit__pre-commit-hooks-1095",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "重试重复",
+      "evidence": "两轮补丁逐字相同：先按原始字节保序去重，再按可选排序键排序。",
+      "hypothesis": "公开例子要求保留不同大小写项；核对等价排序键的次序、真正重复项与再次运行的输出。"
+    },
+    {
+      "id": "pre-commit__pre-commit-hooks-327",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "recovery"
+      ],
+      "symptom": "格式契约",
+      "evidence": "两轮只重写尾部回扫；原先缺少末尾换行时直接追加 LF 的路径不变。",
+      "hypothesis": "区分已有 CRLF、混合换行、仅含换行和缺少末尾换行；逐字节检查最后保留的行尾。"
+    },
+    {
+      "id": "pre-commit__pre-commit-hooks-582",
+      "last_outcome": "回归测试未通过",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "回归风险",
+      "evidence": "两轮把单一分支匹配扩为排除完整哈希的普遍匹配，均未通过回归。",
+      "hypothesis": "题面另提可配置分支列表；核对默认行为是否需要兼容旧规则，分开处理标签、短哈希与分支。"
+    },
+    {
+      "id": "pydicom__pydicom-490",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "recovery"
+      ],
+      "symptom": "序列化状态",
+      "evidence": "唯一候选在写文件前按传输语法修改像素长度标记，又在元素写入层检查封装前缀。",
+      "hypothesis": "区分元数据缺失、未压缩与封装数据，检查标记修改的时机、调用层级及写入后的对象状态。"
+    },
+    {
+      "id": "pydicom__pydicom-595",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "序列化状态",
+      "evidence": "两轮都回填已有组长度。首轮同步改输入对象，重试只改流中字节并另行更新文件元数据。",
+      "hypothesis": "分别核对写出的字节、内存对象和缺失组长度字段的处理，避免混淆不同层的职责。"
+    },
+    {
+      "id": "pydicom__pydicom-938",
+      "last_outcome": "获取失败",
+      "candidate_rounds": [
+        "first"
+      ],
+      "symptom": "序列化状态",
+      "evidence": "首轮改写三个日期时间类的序列化路径，还扩充了两个构造器签名；后两轮获取失败。",
+      "hypothesis": "先区分递归入口与对象重建，再核对带时区、原始字符串及不同协议下的往返。"
+    },
+    {
+      "id": "tobymao__sqlglot-1340",
+      "last_outcome": "测量异常",
+      "candidate_rounds": [],
+      "symptom": "测量中断",
+      "evidence": "三轮依次为测量异常、获取失败、测量异常，均无候选文件。",
+      "hypothesis": "先恢复可测状态；没有候选证据可判断运算符解析的具体错误。"
+    },
+    {
+      "id": "tobymao__sqlglot-1551",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "入口契约",
+      "evidence": "公开复现只指定读取方言，输出调用默认生成器。首轮只改 DuckDB 输出，重试改动公共方言注册逻辑。",
+      "hypothesis": "沿默认输出和显式输出两条路径核对，同步观察其他方言是否受影响。"
+    },
+    {
+      "id": "tobymao__sqlglot-2591",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "表达式建模",
+      "evidence": "两轮把 DATEPART 从时间格式化改为提取表达式，原方言已有对应生成器；重试缩小了单位别名集合。",
+      "hypothesis": "检查参数实际节点类型及单位大小写、别名、引号，再比较投影和分组的往返输出。"
+    },
+    {
+      "id": "tobymao__sqlglot-3150",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "recovery"
+      ],
+      "symptom": "不存在的调用",
+      "evidence": "恢复轮两次调用 _parse_assignment；该快照 83 个 sqlglot 包内 Python 源文件均未出现这个名称。",
+      "hypothesis": "优先核对当前版本解析器与父类实际提供的方法，再验证多参数、排序和分隔符的组合。"
+    },
+    {
+      "id": "tobymao__sqlglot-3367",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "表达式建模",
+      "evidence": "首轮只为时间戳扩展时间单位；重试让普通日期截断也进入时分秒分支，并更改类型转换。",
+      "hypothesis": "先区分日期和时间戳节点，核对单位、返回类型、精度及已有日期分支的兼容性。"
+    },
+    {
+      "id": "tobymao__sqlglot-4197",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "recovery"
+      ],
+      "symptom": "表达式建模",
+      "evidence": "首轮同时改窗口匹配与更新判定；恢复轮仅对匹配后的两个字段作特判并跳过后续移动处理。",
+      "hypothesis": "分别核对节点配对、属性更新和子节点移动，避免单一分支遗漏组合变化。"
+    },
+    {
+      "id": "tobymao__sqlglot-4208",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "症状过滤",
+      "evidence": "首轮强制开启锁支持；重试按完整告警文案过滤。原生成器不支持锁时仍返回空字符串。",
+      "hypothesis": "检查比对所用生成器是否保留锁语义，区分不发告警与相似度输入正确。"
+    },
+    {
+      "id": "tobymao__sqlglot-552",
+      "last_outcome": "问题未修复",
+      "candidate_rounds": [
+        "first",
+        "retry"
+      ],
+      "symptom": "映射范围",
+      "evidence": "两轮均扩充 ClickHouse 类型映射，重试又增加布尔、日期、小数；原有映射包括时间类型。",
+      "hypothesis": "分别核对映射前的嵌套类型识别及输出大小写，确认非目标类型未改变。"
+    }
+  ]
+}

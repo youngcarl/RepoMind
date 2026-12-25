@@ -1,0 +1,282 @@
+[
+  {
+    "id": "PyCQA__pyflakes-448",
+    "group": "regressed",
+    "category": "修改范围",
+    "observation": "回归测试未通过：旧候选仅让子节点遍历跳过 returns；本轮在名称查找处回溯父节点，同时处理参数与返回注解，两次均未通过上游回归。",
+    "hypothesis": "改变通用查找顺序可能影响函数体与类作用域的可见性，未必需要改动所有名称解析。",
+    "action": "先追踪重复遍历的入口，再用同名变量在定义处、注解中和函数体内的可见性作对照。"
+  },
+  {
+    "id": "networkx__networkx-2566",
+    "group": "regressed",
+    "category": "接口契约",
+    "observation": "问题未修复：旧候选有 ignore_nan 可选参数；本轮对 NaN 权重统一抛出 ValueError，未增加跳过选项。",
+    "hypothesis": "只实现一种错误处理策略可能遗漏调用者可选的容错行为。",
+    "action": "从公开入口和同类算法核实错误策略，分别检查默认行为、显式参数及其向下传递。"
+  },
+  {
+    "id": "networkx__networkx-1407",
+    "group": "regressed",
+    "category": "关联路径",
+    "observation": "问题未修复：两版都分离了各节点的结果字典；旧候选还为无向图写入反向结果，本轮只改初始化。",
+    "hypothesis": "消除共享引用后，原先被别名掩盖的反向写入缺口可能暴露。",
+    "action": "修改容器初始化时同时检查所有写入点，验证对象独立性以及有向、无向结果的对应关系。"
+  },
+  {
+    "id": "networkx__networkx-2816",
+    "group": "regressed",
+    "category": "关联路径",
+    "observation": "问题未修复：旧候选同时调整普通图与多重图视图的长度计算；本轮仅将一处 __len__ 改为遍历计数。",
+    "hypothesis": "另一套独立计数实现可能仍然少算自环或平行边。",
+    "action": "检索同名覆盖方法，在空图、自环和重复边上逐类比对长度、迭代条数与公开计数。"
+  },
+  {
+    "id": "tobymao__sqlglot-2063",
+    "group": "regressed",
+    "category": "格式保真",
+    "observation": "问题未修复：旧候选通过 self.func 生成 MAP；本轮在两个参数取值都为 None 时直接返回小写 map()。",
+    "hypothesis": "固定字符串可能绕过方言的函数名规范化；缺参和显式空值的处理也有差异。",
+    "action": "优先复用项目生成器，分别核对缺参、空值和非空输入的精确输出与回读结果。"
+  },
+  {
+    "id": "asottile__pyupgrade-135",
+    "group": "regressed",
+    "category": "修改范围",
+    "observation": "问题未修复：旧候选保留带下标的格式串；本轮新增字段拆分、引号选择与下标转换。基线失败项包含 test_fix_fstrings_noop。",
+    "hypothesis": "消除转换异常不必然要求转换该语法，扩大可改写范围可能违反保留原文的约定。",
+    "action": "区分必须改写、应当原样保留和应报错三类输入；对不改写路径逐字比较并检查幂等性。"
+  },
+  {
+    "id": "andialbrecht__sqlparse-445",
+    "group": "regressed",
+    "category": "格式保真",
+    "observation": "问题未修复：旧候选跨组查找邻居并沿用原有空格规则；本轮遍历并合并连续注释，还会插入 T.Newline。",
+    "hypothesis": "避免词元粘连与保持空白格式是不同要求，保留注释内换行可能改变输出。",
+    "action": "比较相邻词元、分组边界、已有空格和多种行尾组合，分别检查语法与逐字符输出。"
+  },
+  {
+    "id": "tobymao__sqlglot-4528",
+    "group": "regressed",
+    "category": "修改范围",
+    "observation": "问题未修复：旧候选在解析入口区分映射字面量和参数，复用 build_var_map；本轮改了主解析器表，又按自定义元数据覆盖生成器的 sql 方法。",
+    "hypothesis": "解析和输出两处同时更改，可能造成参数分派或规范化输出与既有路径不一致。",
+    "action": "分别检查词元消费、节点结构与方言输出，先评估既有构造器，再决定是否需要覆盖公共生成入口。"
+  },
+  {
+    "id": "tobymao__sqlglot-3367",
+    "group": "remaining",
+    "category": "格式保真",
+    "observation": "问题未修复：本轮让日期与时间戳截断共用函数，按节点类型区分时分秒、周格式，并为多个结果添加 DATETIME 转换。",
+    "hypothesis": "日期与时间戳在不同单位下的结果类型和期望表达式可能不同，额外转换也可能影响输出。",
+    "action": "按输入节点、单位和结果类型列出转换矩阵，逐项核对共享分支与方言分支的输出。"
+  },
+  {
+    "id": "PyCQA__pyflakes-604",
+    "group": "remaining",
+    "category": "边界条件",
+    "observation": "问题未修复：本轮按 all_binding.names 的遍历顺序去重并收集未定义名称；记录了修正阶段，但只留下一次独立检查。",
+    "hypothesis": "保留输入顺序不等同于保证最终报告顺序，名称收集或后续排序也可能引入差异。",
+    "action": "沿收集、合并、去重和输出追踪顺序，改变哈希种子、声明顺序与重复项后比较结果。"
+  },
+  {
+    "id": "asottile__pyupgrade-143",
+    "group": "remaining",
+    "category": "边界条件",
+    "observation": "问题未修复：候选按函数名 str 和单个 ast.Str 参数识别调用，用词元切片删除外层调用，另行处理前缀、注释和尾逗号。",
+    "hypothesis": "同名遮蔽、字面量前缀或多行布局可能改变改写前提，单靠节点类型未必足够。",
+    "action": "先验证绑定与版本开关，再比较多行、注释、相邻字面量和应保留输入的改写结果。"
+  },
+  {
+    "id": "tobymao__sqlglot-4208",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：候选新建 _DiffGenerator，使 unsupported 对所有消息都不处理；构造时仍使用默认 Dialect。",
+    "hypothesis": "消掉警告未必能保留参与比较的方言语义，也可能忽略其他有效警告。",
+    "action": "分别验证比较结果与诊断输出，检查调用方能否传递上下文，并保留不相关的警告。"
+  },
+  {
+    "id": "joke2k__faker-836",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：题面示例调用 msisdn 和 phone_number；候选修改 msisdn 模板并新增 cellphone_number，未修改 phone_number。",
+    "hypothesis": "示例中的旧接口和预期新增接口可能有不同的命名、号码格式与兼容要求。",
+    "action": "对照同类地区的公开方法与调用入口，用固定种子多次校验号码类别、长度和原有接口行为。"
+  },
+  {
+    "id": "ekalinin__nodeenv-329",
+    "group": "remaining",
+    "category": "边界条件",
+    "observation": "问题未修复：候选按响应头选择分块读取方式，遇 IncompleteRead 时直接再抛出，成功路径将缓冲区复位。",
+    "hypothesis": "正常短读、带部分内容的异常和真正截断可能需要不同处理；响应对象未必提供全部头部方法。",
+    "action": "用本地响应替身覆盖短读、无长度、提前结束和异常情形，检查返回类型、游标及错误传播。"
+  },
+  {
+    "id": "joke2k__faker-671",
+    "group": "remaining",
+    "category": "边界条件",
+    "observation": "问题未修复：候选把过去时间的上界从 -1s 改为 now，同时改动通用时间戳到时区对象的构造方式。",
+    "hypothesis": "放宽上界未必解决亚秒取整、相等端点或时区换算问题，也可能改变其他调用者的结果。",
+    "action": "固定时钟与随机种子，检查小于一秒、相等和越界端点，并把时区变更单独验证。"
+  },
+  {
+    "id": "pre-commit__pre-commit-hooks-327",
+    "group": "remaining",
+    "category": "边界条件",
+    "observation": "问题未修复：候选回扫时识别 LF 前的 CR，仍保留直接追加 LF 的路径；基线中既有 CRLF 也有单独 CR 的失败用例。",
+    "hypothesis": "把换行只看作 LF 或 CRLF，可能漏掉单独 CR、混合行尾或只有换行的文件。",
+    "action": "按原始字节验证空文件、单行、重复及混合行尾，检查再次执行后的内容和退出码。"
+  },
+  {
+    "id": "ekalinin__nodeenv-118",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：候选按点拆分并转成整数元组排序，输出时仍调用 parse_version，再取 public 或原字符串。",
+    "hypothesis": "排序兼容和显示兼容是两处契约，非纯数字的版本或其他调用点仍可能不兼容。",
+    "action": "沿命令入口核查所有版本解析调用，分别测试多种返回类型、异常版本和数值排序。"
+  },
+  {
+    "id": "pre-commit__pre-commit-hooks-1095",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：候选按原始字节保序去重，没有改命令行参数校验；基线失败项包含 test_integration_invalid_args。",
+    "hypothesis": "稳定排序之外，还可能需要明确冲突选项应拒绝还是组合使用。",
+    "action": "先核实选项组合的有效性，再比较合法组合的排序键、去重键、退出码与重复运行结果。"
+  },
+  {
+    "id": "tobymao__sqlglot-2591",
+    "group": "remaining",
+    "category": "关联路径",
+    "observation": "问题未修复：候选仅将识别为 quarter 的双参数 DATEPART 构造成匿名调用，其余单位仍走时间格式化。",
+    "hypothesis": "按示例单位分流可能没有覆盖同类单位、别名及跨方言生成。",
+    "action": "核对操作的语义类别和现有中间节点，覆盖标准单位、别名、未知单位及多种输出方言。"
+  },
+  {
+    "id": "tobymao__sqlglot-552",
+    "group": "remaining",
+    "category": "格式保真",
+    "observation": "问题未修复：候选在 ClickHouse 类型映射中增加 Map、Array、String 和多种数值类型的显示名称。",
+    "hypothesis": "只扩充类型名称表可能没有覆盖嵌套类型或 CAST 专用生成路径。",
+    "action": "从解析后的类型节点追踪到最终文本，比较标量、嵌套类型、大小写和参数格式。"
+  },
+  {
+    "id": "networkx__networkx-2532",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：题面建议支持有向图，候选改用双向邻居并调整自环与初始节点；基线失败用例名为 test_digraph_exception。",
+    "hypothesis": "公开建议和项目对不支持输入的处理可能不同；用例名只是线索，不能直接确定断言。",
+    "action": "先核实文档、装饰器和同类函数的输入限制，再分别验证拒绝行为与支持范围内的结果。"
+  },
+  {
+    "id": "matthewwithanm__python-markdownify-173",
+    "group": "remaining",
+    "category": "格式保真",
+    "observation": "问题未修复：候选为 dl、dt、dd 分别添加换行与空白处理，根据相邻元素选择间隔，并抽取普通列表的缩进逻辑。",
+    "hypothesis": "父子层同时控制空白，可能导致相邻定义或嵌套段落的分隔和缩进不一致。",
+    "action": "确定由哪一层负责块间距，用单项、相邻同类项、嵌套段落和行内模式逐字符核对。"
+  },
+  {
+    "id": "PyCQA__pyflakes-801",
+    "group": "remaining",
+    "category": "关联路径",
+    "observation": "问题未修复：候选在绑定时跳过生成器作用域，将查找、使用标记继承和写入切到外层，未改动其他读取或报告路径。",
+    "hypothesis": "读取与写入可能涉及不同的绑定对象；外层参数重赋值和首次定义也可能需要不同处理。",
+    "action": "记录读、写和未使用报告所指的绑定，比较参数重赋值、新变量与嵌套作用域。"
+  },
+  {
+    "id": "pre-commit__pre-commit-hooks-582",
+    "group": "remaining",
+    "category": "修改范围",
+    "observation": "回归测试未通过：候选把 master 分支匹配改为排除完整哈希的广泛匹配，并将行号锚点设为可选；两次均未通过上游回归。",
+    "hypothesis": "分支范围与链接形态同时放宽，可能把原本应忽略的链接纳入检查。",
+    "action": "将分支条件与链接形态分开验证，为带锚点、无锚点、固定引用及非目标路径保留正反例。"
+  },
+  {
+    "id": "tobymao__sqlglot-1551",
+    "group": "remaining",
+    "category": "测量异常",
+    "observation": "测量异常：首个候选的独立检查未通过，第二次检查为 unavailable，最终记录为 worker_error；本轮目录无候选补丁。",
+    "hypothesis": "修正候选的行为未知，首个候选的结果不足以解释末次测量异常。",
+    "action": "将两次检查分开记录，保留可重放输入和失败阶段，恢复测量后再判断修正候选。"
+  },
+  {
+    "id": "matthewwithanm__python-markdownify-36",
+    "group": "remaining",
+    "category": "格式保真",
+    "observation": "问题未修复：候选为表格增加单独处理入口，按首行判断表头，缺少表头时插入空行，并按最大列数补齐各行。",
+    "hypothesis": "表头推断与补空方式可能不符合项目约定，独立入口也可能改变原有标签过滤和空白规则。",
+    "action": "对照普通标签的分发路径，分别核对有无表头、不等长行、转义符及嵌套内容的精确输出。"
+  },
+  {
+    "id": "pydicom__pydicom-938",
+    "group": "remaining",
+    "category": "关联路径",
+    "observation": "问题未修复：候选仅调整 DSfloat 的字符串转换；基线中有两组 test_str、test_repr 失败记录。",
+    "hypothesis": "只修复一个类的一种表示方法，可能遗漏其他类型或字符串与调试表示之间的相互调用。",
+    "action": "沿继承链检查各表示方法的调用方向，在不同运行时与有无原始文本两种状态下验证。"
+  },
+  {
+    "id": "PyCQA__pyflakes-609",
+    "group": "remaining",
+    "category": "边界条件",
+    "observation": "问题未修复：候选在公共子节点遍历中识别 TypedDict 的位置参数，对名称、字典键和字段值切换注解状态。",
+    "hypothesis": "按父节点和参数位置识别上下文，可能漏掉别名、关键字形式或嵌套前向引用。",
+    "action": "按语法角色区分普通字符串与类型引用，覆盖嵌套、别名和不同传参形式，检查进出上下文的状态。"
+  },
+  {
+    "id": "pydicom__pydicom-490",
+    "group": "remaining",
+    "category": "补丁无效",
+    "observation": "补丁无效：仅记录一次 independent 未通过，随后有 repair 阶段，最终诊断为 edit_invalid；本轮目录无候选补丁。",
+    "hypothesis": "修正编辑可能未通过结构或应用校验，记录未给出具体原因，也没有修正后的行为结论。",
+    "action": "在候选进入验证前检查编辑格式、上下文匹配与可应用性，并分开保存上一次有效候选和编辑错误。"
+  },
+  {
+    "id": "tobymao__sqlglot-3150",
+    "group": "remaining",
+    "category": "关联路径",
+    "observation": "问题未修复：候选循环解析多个参数，以 DPipe 连接操作数，另行拆装 DISTINCT、排序和限制等修饰节点。",
+    "hypothesis": "解析出多个参数不等于生成了等价表达式；连接运算符与修饰符绑定可能因方言而异。",
+    "action": "分别检查参数树、修饰符作用范围和不同目标方言的输出，并做解析与生成的往返对照。"
+  },
+  {
+    "id": "tobymao__sqlglot-4197",
+    "group": "remaining",
+    "category": "关联路径",
+    "observation": "问题未修复：候选在差异脚本生成处比较已匹配窗口的局部参数，排除列表和多数表达式子节点，差异时追加 Update。",
+    "hypothesis": "若差异出现在匹配阶段或被排除的子节点，最后追加更新可能遗漏或重复报告。",
+    "action": "独立核对节点配对、局部属性、子树差异与最终编辑序列，对比完整和仅差异模式。"
+  },
+  {
+    "id": "ekalinin__nodeenv-281",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：候选将 lts 作为已有 node 参数的取值，按接口返回顺序取首条 LTS；基线有 test_get_lts_node_version。",
+    "hypothesis": "新增选项、独立查询入口与复用已有参数可能不是同一契约，首条记录也未必最新。",
+    "action": "核对命令行和可调用接口的职责，使用乱序、空集和无匹配数据检查版本选择与错误处理。"
+  },
+  {
+    "id": "tobymao__sqlglot-1340",
+    "group": "remaining",
+    "category": "测量异常",
+    "observation": "测量异常：唯一候选检查为 unavailable，最终记录为 worker_error；阶段止于 edit，无候选补丁。旧诊断也未留存候选。",
+    "hypothesis": "现有记录不足以区分测量环境问题和候选行为，无法判定运算符解析是否得到修复。",
+    "action": "先用已知输入验证测量环境，区分基础设施故障与测试失败，留存可重放候选再评价行为。"
+  },
+  {
+    "id": "networkx__networkx-6240",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：候选为深度截断边发出普通 reverse 事件，以内部开关排除后序遍历；检查状态从 upstream 变成 independent。",
+    "hypothesis": "普通回退与深度截断可能需要不同事件语义；检查类别变化不代表两个要求都满足。",
+    "action": "列出事件生产者与所有消费者，比较边界深度、断开分量和无限制遍历的完整事件序列。"
+  },
+  {
+    "id": "pydicom__pydicom-595",
+    "group": "remaining",
+    "category": "接口契约",
+    "observation": "问题未修复：题面请求重算组长度，候选缓存每组并重写已有长度字段；基线失败项含 test_write_removes_grouplength。",
+    "hypothesis": "重算、删除与保留字段属于不同写入策略，题面描述可能与项目当前行为要求存在差异。",
+    "action": "从源码和公开约定核实字段保留策略，区分元数据与普通数据，比较写出字节、回读结果和输入对象。"
+  }
+]

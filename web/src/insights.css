@@ -1,0 +1,582 @@
+.ops {
+  --ops-gap: clamp(12px, 1.25vw, 18px);
+  --ops-failed: #e75e76;
+  --ops-rest: #bcc3f7;
+  container-type: inline-size;
+  color: var(--text);
+  font-variant-numeric: tabular-nums;
+}
+.ops dl,
+.ops dd,
+.ops ul {
+  margin: 0;
+  padding: 0;
+}
+.ops > .sub-heading {
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+.ops .toolbar {
+  gap: 8px;
+}
+.ops-filters,
+.ops-window,
+.ops-window span,
+.ops-filters > div,
+.ops-legend,
+.ops-legend span,
+.ops-reading,
+.ops-status,
+.ops-status dt,
+.ops-coverage,
+.ops-diagnoses li > div,
+.ops-totals dt,
+.ops-status dl > div {
+  display: flex;
+  align-items: center;
+}
+.ops-filters,
+.ops-window,
+.ops-legend,
+.ops-grid header,
+.ops-reading {
+  flex-wrap: wrap;
+}
+.ops-filters {
+  gap: 9px;
+}
+.ops-filters > div {
+  gap: 2px;
+  padding: 3px;
+  background: #eceef5;
+  border-radius: 9px;
+}
+.ops-filters > div:last-child {
+  margin-left: auto;
+}
+.ops-filters button {
+  color: var(--sub);
+  font-size: 13px;
+  font-weight: 500;
+  border-radius: 6px;
+  min-height: 30px;
+  padding: 0 12px;
+  gap: 6px;
+}
+.ops-filters button:not(:disabled):hover {
+  color: var(--black);
+}
+.ops-filters button[aria-pressed='true'] {
+  background: white;
+  color: var(--accent-hover);
+  box-shadow: 0 1px 3px #20234b20;
+}
+.ops-window {
+  gap: 4px 14px;
+  font-size: 12px;
+  margin: 12px 0 20px;
+  color: var(--sub);
+}
+.ops-window span {
+  gap: 6px;
+}
+.ops-window .ops-repo {
+  display: block;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  max-width: 200px;
+  color: var(--accent-hover);
+  font-weight: 600;
+}
+.ops > .warning,
+.ops > .error {
+  margin: 16px 0;
+}
+.ops-empty {
+  text-align: center;
+  padding: 78px 24px;
+  color: var(--sub);
+  font-size: 13px;
+}
+.ops-empty svg {
+  color: var(--accent);
+}
+.ops-empty h2 {
+  font-size: 17px;
+  margin: 13px 0 8px;
+  color: var(--text);
+}
+.ops-totals,
+.ops-grid {
+  display: grid;
+  gap: var(--ops-gap);
+}
+.ops-totals {
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+.ops .panel {
+  min-width: 0;
+  padding: clamp(16px, 1.6cqi, 22px) clamp(17px, 2cqi, 26px);
+}
+.ops .panel.ops-empty {
+  padding-block: 76px;
+}
+.ops-totals dt,
+.ops-coverage,
+.ops-diagnoses li > div,
+.ops-status dl > div {
+  justify-content: space-between;
+  gap: 6px;
+}
+.ops-totals dt {
+  font-size: 13px;
+  font-weight: 500;
+}
+.ops-totals svg {
+  color: var(--accent);
+}
+.ops-totals div:nth-child(2) svg {
+  color: var(--green);
+}
+.ops-totals div:nth-child(3) svg {
+  color: var(--ops-failed);
+}
+.ops-totals dd:first-of-type {
+  margin: 7px 0 4px;
+  color: var(--black);
+  font-size: 28px;
+  font-weight: 650;
+  line-height: 1.2;
+  letter-spacing: -0.6px;
+}
+.ops-totals dd:last-child,
+.ops-grid small,
+.ops-usage p {
+  font-size: 12px;
+  color: var(--sub);
+  line-height: 1.55;
+}
+.ops-grid {
+  margin-top: var(--ops-gap);
+  grid-template-columns: minmax(0, 1.63fr) minmax(312px, 1fr);
+}
+.ops-grid header {
+  margin-bottom: 15px;
+}
+.ops-grid .empty {
+  padding: 30px 0;
+  font-size: 13px;
+}
+.ops-grid h3 {
+  color: var(--black);
+  font-size: 15px;
+}
+.ops-legend {
+  gap: 5px 14px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.ops-legend span,
+.ops-status dt {
+  gap: 6px;
+}
+.ops-legend span:before,
+.ops-status dt i {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  border-radius: 3px;
+  background: var(--accent);
+}
+.ops-legend span:nth-child(2):before {
+  background: var(--ops-failed);
+}
+.ops-legend span:nth-child(3):before {
+  background: var(--ops-rest);
+}
+.ops-plot {
+  position: relative;
+  height: 148px;
+  margin: 28px 14px 40px 38px;
+  font-size: 11px;
+  color: var(--sub);
+}
+.ops-lines,
+.ops-bars {
+  position: absolute;
+  inset: 0;
+  display: flex;
+}
+.ops-lines {
+  flex-direction: column;
+  justify-content: space-between;
+}
+.ops-lines span {
+  position: relative;
+  border-top: 1px dashed var(--edge);
+}
+.ops-lines span:last-child {
+  border-top-style: solid;
+}
+.ops-lines span:before {
+  content: attr(data-count);
+  position: absolute;
+  right: calc(100% + 10px);
+  transform: translateY(-50%);
+}
+.ops-bars button {
+  align-items: flex-end;
+  flex: 1;
+  min-width: 0;
+  padding: 0;
+  border-radius: 5px 5px 0 0;
+}
+.ops-bars button[aria-pressed='true'],
+.ops-bars button:hover {
+  background: #5d66f311;
+}
+.ops-bars button span {
+  width: clamp(3px, 58%, 33px);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+  border-radius: 4px 4px 0 0;
+}
+.ops-bars i {
+  flex-basis: 0;
+  background: var(--ops-rest);
+}
+.ops-bars .ready-segment {
+  background: var(--accent);
+}
+.ops-bars .failed-segment {
+  background: var(--ops-failed);
+}
+.ops-axis {
+  position: absolute;
+  inset: calc(100% + 7px) 0 auto;
+  height: 16px;
+}
+.ops-axis span {
+  position: absolute;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+.ops-reading {
+  background: var(--quiet);
+  padding: 9px 12px;
+  gap: 4px 14px;
+  justify-content: space-between;
+  font-size: 12px;
+  color: var(--sub);
+  border-radius: 7px;
+}
+.ops-reading b {
+  color: var(--black);
+}
+.ops-status {
+  justify-content: space-evenly;
+  gap: 18px;
+  min-height: 233px;
+}
+.ops-ring {
+  position: relative;
+  width: min(47%, 162px);
+}
+.ops-ring svg {
+  width: 100%;
+  display: block;
+}
+.ops-ring span {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  font-weight: 650;
+  color: var(--black);
+}
+.ops-ring small {
+  font-weight: 400;
+}
+.ops-status dl {
+  width: 44%;
+  max-width: 180px;
+}
+.ops-status dl > div {
+  font-size: 13px;
+  min-height: 30px;
+}
+.ops-status dd {
+  font-weight: 600;
+  color: var(--black);
+}
+.ops-times table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+  text-align: right;
+}
+.ops-times thead {
+  background: var(--quiet);
+  color: var(--sub);
+  font-size: 12px;
+}
+.ops-times th,
+.ops-times td {
+  font-weight: 400;
+  padding: 8px 12px;
+}
+.ops-times th:first-child {
+  text-align: left;
+}
+.ops-times tbody tr + tr {
+  border-top: 1px solid #eef0f5;
+}
+.ops-coverage {
+  margin-top: 25px;
+  font-size: 13px;
+}
+.ops-coverage b {
+  font-size: 16px;
+  color: var(--black);
+}
+.ops progress,
+.ops-no-usage {
+  display: block;
+  width: 100%;
+  margin: 10px 0 18px;
+  height: 7px;
+  border-radius: 5px;
+  overflow: hidden;
+  border: none;
+  appearance: none;
+  background: #eceef6;
+}
+.ops progress::-webkit-progress-bar {
+  background: #eceef6;
+}
+.ops progress::-webkit-progress-value {
+  background: var(--accent);
+  border-radius: 5px;
+}
+.ops progress::-moz-progress-bar {
+  background: var(--accent);
+  border-radius: 5px;
+}
+.ops-usage dl {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  padding: 15px 0;
+  border-block: 1px solid var(--edge);
+  gap: 10px;
+  font-size: 12px;
+  color: var(--sub);
+}
+.ops-usage dd {
+  font-size: 18px;
+  color: var(--black);
+  font-weight: 600;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+.ops-usage p {
+  margin-top: 15px;
+}
+.ops-failures > div,
+.ops-diagnoses ul {
+  max-height: 296px;
+  overflow: auto;
+}
+.ops-failures button {
+  width: 100%;
+  padding: 11px 6px;
+  border-radius: 6px;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) minmax(80px, 0.56fr) auto auto;
+  gap: 10px;
+  text-align: left;
+  color: var(--text);
+}
+.ops-failures button + button,
+.ops-diagnoses li + li {
+  border-top: 1px solid #eef0f5;
+}
+.ops-failures button:hover {
+  background: var(--quiet);
+}
+.ops-failures button:focus-visible {
+  outline-offset: -2px;
+}
+.ops-failures button > svg:first-child {
+  color: var(--ops-failed);
+}
+.ops-failures button > svg:last-child {
+  color: var(--accent);
+}
+.ops-failures button > span {
+  display: grid;
+  gap: 2px;
+  min-width: 0;
+}
+.ops-failures strong,
+.ops-diagnoses strong {
+  font-size: 13px;
+  font-weight: 550;
+  overflow-wrap: anywhere;
+}
+.ops-failures code,
+.ops-diagnoses code,
+.ops-failures time {
+  font-size: 12px;
+  color: var(--sub);
+  overflow-wrap: anywhere;
+}
+.ops-failures button > span:nth-child(3) code {
+  color: var(--accent-hover);
+}
+.ops-diagnoses li {
+  list-style: none;
+  padding: 10px 0;
+}
+.ops-diagnoses progress {
+  height: 5px;
+  margin: 7px 0 0;
+}
+.ops-diagnoses progress::-webkit-progress-value {
+  background: var(--ops-failed);
+}
+.ops-diagnoses progress::-moz-progress-bar {
+  background: var(--ops-failed);
+}
+@container (max-width:800px) {
+  .ops-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .ops-status {
+    min-height: 0;
+  }
+  .ops-filters button {
+    padding: 0 9px;
+  }
+  .ops-totals dd:last-child {
+    font-size: 11px;
+  }
+}
+@container (max-width:680px) {
+  .ops-totals {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .ops .panel {
+    padding: 15px;
+  }
+  .ops-filters > div {
+    flex: 1 1 auto;
+  }
+  .ops-filters button {
+    flex: 1 0 auto;
+    padding: 0 7px;
+    min-height: 32px;
+    white-space: nowrap;
+  }
+  .ops-filters > div:last-child {
+    flex-basis: 100%;
+  }
+  .ops-failures button {
+    gap: 8px;
+    padding-inline: 1px;
+  }
+}
+@container (max-width:480px) {
+  .ops-filters {
+    gap: 6px;
+  }
+  .ops-filters button {
+    font-size: 12px;
+  }
+  .ops-filters button svg {
+    display: none;
+  }
+  .ops-window {
+    font-size: 11px;
+    margin-bottom: 14px;
+  }
+  .ops-totals dd:first-of-type {
+    font-size: 24px;
+  }
+  .ops-totals dt {
+    font-size: 12px;
+  }
+  .ops-status dl > div {
+    min-height: 26px;
+  }
+  .ops-legend {
+    gap: 9px;
+    font-size: 11px;
+  }
+  .ops-legend span {
+    gap: 4px;
+  }
+  .ops-plot {
+    height: 127px;
+  }
+  .ops-reading {
+    gap: 3px 10px;
+  }
+  .ops-reading time {
+    flex-basis: 100%;
+  }
+  .ops-times th,
+  .ops-times td {
+    padding: 8px 4px;
+  }
+  .ops-times table {
+    font-size: 12px;
+  }
+  .ops-usage dd {
+    font-size: 16px;
+  }
+  .ops-failures button {
+    grid-template-columns: minmax(0, 1fr) minmax(78px, 0.55fr) auto;
+    gap: 2px 9px;
+  }
+  .ops-failures button > svg:first-child {
+    display: none;
+  }
+  .ops-failures time {
+    grid-column: 2;
+    grid-row: 2;
+  }
+  .ops-failures button > span:nth-child(2),
+  .ops-failures button > svg:last-child {
+    grid-row: span 2;
+  }
+}
+@container (max-width:345px) {
+  .ops > .sub-heading .btn {
+    padding: 0 9px;
+  }
+  .ops-totals .panel {
+    padding: 12px;
+  }
+  .ops-axis span {
+    font-size: 10px;
+  }
+  .ops-ring span {
+    font-size: 18px;
+  }
+  .ops-grid h3 {
+    font-size: 14px;
+  }
+  .ops-window span {
+    flex-wrap: wrap;
+  }
+  .ops-filters > div {
+    flex-basis: 100%;
+  }
+}

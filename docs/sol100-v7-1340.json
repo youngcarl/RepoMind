@@ -1,0 +1,42 @@
+{
+  "baseline-path-diagnostic": {
+    "id": "tobymao__sqlglot-1340",
+    "before": [
+      "invalid",
+      "invalid",
+      "invalid"
+    ],
+    "after": [
+      "exception",
+      "exception",
+      "pass"
+    ],
+    "removed": "import sys\nsys.path[:0] = ['src', '.']\n"
+  },
+  "grade-diagnostics": [
+    {
+      "case": "tobymao__sqlglot-1340",
+      "candidate": false,
+      "code": 1,
+      "count": 4,
+      "expected": 4,
+      "states": {
+        "failed": 1,
+        "passed": 3
+      },
+      "signals": []
+    },
+    {
+      "case": "tobymao__sqlglot-1340",
+      "candidate": true,
+      "code": 4,
+      "count": 0,
+      "expected": 4,
+      "states": {},
+      "signals": [
+        "AttributeError",
+        "ERROR collecting"
+      ]
+    }
+  ]
+}

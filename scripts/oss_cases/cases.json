@@ -1,0 +1,56 @@
+[
+  {
+    "id": "slug",
+    "project": "django/django",
+    "revision": "3111b434e76e68a0c1bdb0e3f0c599b249b173ad",
+    "sha256": "8d9ec4ce73efae3b2041af8976ff7218a482d1d796f6a6ba60febaead2b13e3d",
+    "issue": "https://github.com/django/django/commit/0382ecfe020b4c51b4c01e4e9a21892771e66941",
+    "question": "Django slugify() leaves dashes and underscores at the start or end of generated slugs. Remove these edge separators without changing interior underscores, whitespace normalization or allow_unicode behavior.",
+    "target": "django/utils/text.py"
+  },
+  {
+    "id": "duration",
+    "project": "django/django",
+    "revision": "3111b434e76e68a0c1bdb0e3f0c599b249b173ad",
+    "sha256": "8d9ec4ce73efae3b2041af8976ff7218a482d1d796f6a6ba60febaead2b13e3d",
+    "issue": "https://github.com/django/django/commit/2a76f4313423a3b91caade4fce71790630ef9152",
+    "question": "Django parse_duration() mishandles negative ISO 8601 durations containing days. Return the correct timedelta for day-only and mixed date/time durations, including fractions. Preserve existing standard and PostgreSQL interval behavior.",
+    "target": "django/utils/dateparse.py"
+  },
+  {
+    "id": "wrap",
+    "project": "python/cpython",
+    "revision": "67f04878debbcec60191cddbddf9c83e8b9b36fe",
+    "sha256": "b5ec058f31915b959e0fb02c373383093b7344ce4b1b9e658e5bc8270ceb2855",
+    "issue": "https://github.com/python/cpython/pull/22721",
+    "question": "In textwrap, wrap('123-4567890', width=7) splits inside the digits instead of returning ['123-', '4567890']. When both word breaking and hyphen breaking are enabled, an overlong chunk should wrap at the last suitable hyphen that fits. Leading dashes alone are not a break opportunity. Preserve both opt-out flags and non-hyphenated words.",
+    "target": "Lib/textwrap.py"
+  },
+  {
+    "id": "month",
+    "project": "python/cpython",
+    "revision": "67f04878debbcec60191cddbddf9c83e8b9b36fe",
+    "sha256": "b5ec058f31915b959e0fb02c373383093b7344ce4b1b9e658e5bc8270ceb2855",
+    "issue": "https://github.com/python/cpython/issues/126476",
+    "question": "Calendar formatters produce inconsistent results for out-of-range months. TextCalendar and HTMLCalendar should raise IllegalMonthError carrying the invalid month for both formatmonth and formatmonthname. Keep compatibility with callers catching ValueError or IndexError and preserve valid formatting and monthrange behavior.",
+    "target": "Lib/calendar.py"
+  },
+  {
+    "id": "decimal",
+    "project": "pytest-dev/pytest",
+    "revision": "9ea2a467823236f3ef24cc41bca44013736e1390",
+    "sha256": "2b19028a4b77da3c69adf8c1c4a256ea0aeea70873f2f50e1111685b3bd5759e",
+    "issue": "https://github.com/pytest-dev/pytest/issues/13530",
+    "question": "In pytest.approx, formatting a Decimal with decimal.FloatOperation trapping enabled raises for default or explicit tolerances. Make repr safe for default, Decimal and float tolerances without changing the active decimal context, numeric comparisons or float formatting.",
+    "target": "src/_pytest/python_api.py"
+  },
+  {
+    "id": "mapping",
+    "project": "pytest-dev/pytest",
+    "revision": "9ea2a467823236f3ef24cc41bca44013736e1390",
+    "sha256": "2b19028a4b77da3c69adf8c1c4a256ea0aeea70873f2f50e1111685b3bd5759e",
+    "issue": "https://github.com/pytest-dev/pytest/pull/13815",
+    "question": "When pytest.approx compares mappings with identical keys inserted in different orders and one wrong value, the assertion report counts matched values as mismatches. Report only the actual mismatches with correct values and difference metrics.",
+    "target": "src/_pytest/python_api.py"
+  }
+]

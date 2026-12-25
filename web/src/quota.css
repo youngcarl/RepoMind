@@ -1,0 +1,129 @@
+.quota-badge {
+  flex: none;
+  gap: 7px;
+  padding: 5px 10px;
+  color: var(--sub);
+  background: #f4f5fa;
+  margin-left: auto;
+  font-size: 12px;
+  max-width: min(245px, 40%);
+  white-space: nowrap;
+  border-radius: 7px;
+  font-variant-numeric: tabular-nums;
+}
+.quota-badge b {
+  font-weight: 600;
+  color: var(--accent-hover);
+}
+.quota-badge:hover,
+.quota-badge[aria-expanded='true'] {
+  background: var(--accent-soft);
+  color: var(--accent);
+}
+.quota-badge[data-low='true'] {
+  background: #fff4e0;
+}
+.quota-badge[data-low='true'] b,
+.quota-badge[data-low='true'] svg {
+  color: #94510d;
+}
+.quota-panel {
+  --quota-color: var(--accent);
+  padding: 10px 14px 12px;
+  font-size: 12px;
+  line-height: 1.6;
+  font-variant-numeric: tabular-nums;
+  color: var(--sub);
+  border: 1px solid var(--edge);
+  border-radius: 10px;
+  background: #fafbfe;
+  overflow-wrap: anywhere;
+}
+.quota-panel[data-low='true'] {
+  --quota-color: #985310;
+  border-color: #f4dcad;
+  background: #fffbf3;
+}
+.quota-panel header,
+.quota-panel h3,
+.quota-summary {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.quota-panel header,
+.quota-summary {
+  justify-content: space-between;
+}
+.quota-panel h3 {
+  font-size: 13px;
+  color: var(--text);
+}
+.quota-panel h3 svg,
+.quota-summary b {
+  color: var(--quota-color);
+}
+.quota-panel header .icon-btn {
+  margin: -3px -6px -3px 0;
+}
+.quota-summary {
+  margin-top: 6px;
+  font-size: 13px;
+  flex-wrap: wrap;
+}
+.quota-summary strong {
+  font-weight: 550;
+  color: var(--black);
+}
+.quota-panel progress {
+  width: 100%;
+  height: 5px;
+  display: block;
+  appearance: none;
+  border: 0;
+  border-radius: 5px;
+  overflow: hidden;
+  background: #e7eaf4;
+  margin-top: 7px;
+}
+.quota-panel progress::-webkit-progress-bar {
+  background: #e7eaf4;
+}
+.quota-panel progress::-webkit-progress-value {
+  background: var(--quota-color);
+  border-radius: 5px;
+}
+.quota-panel progress::-moz-progress-bar {
+  background: var(--quota-color);
+  border-radius: 5px;
+}
+.quota-panel p {
+  margin-top: 5px;
+}
+.quota-panel .quota-warning {
+  color: var(--quota-color);
+}
+.quota-panel .quota-meta {
+  font-size: 11.5px;
+}
+@media (max-width: 670px) {
+  .quota-badge {
+    font-size: 11.5px;
+    gap: 4px;
+    padding: 5px 7px;
+  }
+  .quota-badge span {
+    display: none;
+  }
+  .quota-panel {
+    padding: 10px;
+  }
+}
+@media (max-width: 360px) {
+  .quota-badge {
+    max-width: 33%;
+  }
+  .quota-badge svg {
+    display: none;
+  }
+}

@@ -1,0 +1,93 @@
+.call-audit article {
+  margin-top: 14px;
+}
+.call-signatures {
+  margin: 10px 0 5px;
+  font-size: 12px;
+  background: #f7f8fb;
+  border-radius: 8px;
+  overflow: hidden;
+}
+.call-signatures > div {
+  display: grid;
+  grid-template-columns: 78px minmax(0, 1fr);
+  gap: 7px;
+  padding: 8px 10px;
+  color: var(--sub);
+}
+.call-signatures > div + div {
+  background: #eff1ff;
+  color: var(--accent-hover);
+}
+.call-signatures code {
+  color: var(--black);
+  white-space: pre-wrap;
+}
+.call-audit ul {
+  margin: 9px 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 12px;
+}
+.call-audit li {
+  display: flex;
+  gap: 5px 10px;
+  align-items: center;
+  flex-wrap: wrap;
+  border-top: 1px solid var(--edge);
+  padding: 6px 0 3px;
+}
+.call-audit li > span {
+  border-radius: 6px;
+  font-size: 11.5px;
+  font-weight: 560;
+  padding: 3px 7px;
+}
+.call-audit li .risk {
+  color: #ad3549;
+  background: #fff0f0;
+}
+.call-audit li .compatible {
+  color: #0d7550;
+  background: #e6f8ef;
+}
+.call-audit li .uncertain {
+  color: #855616;
+  background: #fff2dc;
+}
+.call-audit li button {
+  justify-content: flex-start;
+  gap: 5px;
+  min-height: 28px;
+  font-size: 12px;
+  max-width: 100%;
+}
+.call-audit li button:hover {
+  color: var(--accent);
+}
+.call-audit li button.link {
+  margin-left: auto;
+}
+.call-audit li button code {
+  min-width: 0;
+}
+.call-audit .test-unparsed button {
+  display: flex;
+  max-width: 100%;
+  margin-top: 5px;
+}
+@media (max-width: 540px) {
+  .call-signatures > div {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 3px;
+  }
+  .call-audit li button:not(.link) {
+    flex-basis: 100%;
+    order: 3;
+    min-height: 32px;
+  }
+  .call-audit li {
+    padding-top: 9px;
+    row-gap: 0;
+  }
+}

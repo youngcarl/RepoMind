@@ -1,0 +1,289 @@
+@media (min-width: 901px) {
+  .collapsed .sidebar {
+    display: none;
+  }
+  .collapsed .workspace {
+    margin-left: 0;
+  }
+}
+@media (min-width: 1580px) {
+  .shell {
+    --sidebar: 252px;
+  }
+  .code-grid {
+    font-size: 13.5px;
+    line-height: 26px;
+  }
+}
+@media (max-width: 1180px) {
+  .shell {
+    --sidebar: 214px;
+  }
+  .sidebar {
+    padding: 0 12px;
+  }
+  .workbench {
+    gap: 17px;
+    grid-template-columns: minmax(0, 1fr) 248px;
+  }
+  .tabs {
+    gap: 17px;
+  }
+  .tabs button {
+    font-size: 13px;
+    gap: 5px;
+  }
+  .tabs button svg {
+    display: none;
+  }
+  .side-panel .panel {
+    padding: 15px;
+  }
+  .content {
+    padding: 24px 24px 40px;
+  }
+  .topbar {
+    padding: 0 24px;
+  }
+  .code-grid {
+    --gutter: 32px;
+    font-size: 12.5px;
+  }
+}
+@media (max-width: 1070px) {
+  .workbench {
+    display: flex;
+    flex-direction: column;
+    gap: 22px;
+  }
+  .side-panel {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: start;
+    margin: 0;
+  }
+  .tabs {
+    gap: 24px;
+  }
+  .tabs button svg {
+    display: inline-block;
+  }
+  .tabs button {
+    gap: 7px;
+  }
+  .task-heading {
+    column-gap: 10px;
+  }
+  .explorer {
+    grid-template-columns: 190px minmax(0, 1fr);
+    gap: 12px;
+  }
+}
+@media (max-width: 900px) {
+  .shell {
+    --sidebar: 250px;
+  }
+  .workspace {
+    margin: 0;
+  }
+  .sidebar {
+    display: none;
+    padding: 0 15px;
+  }
+  .menu-open .sidebar {
+    display: flex;
+  }
+  .mobile-only {
+    display: flex;
+  }
+  .menu-open .scrim {
+    display: block;
+    position: fixed;
+    inset: 0;
+    z-index: 2;
+    background: #141b374d;
+  }
+  body:has(.menu-open) {
+    overflow: hidden;
+  }
+  .topbar,
+  .sidebar > header {
+    height: 54px;
+  }
+}
+@media (max-width: 670px) {
+  .topbar {
+    padding: 0 16px;
+    gap: 8px;
+  }
+  .topbar nav {
+    font-size: 12px;
+    gap: 4px;
+  }
+  .topbar code {
+    font-size: 11.5px;
+  }
+  .environment {
+    font-size: 11px;
+    padding: 4px 6px;
+    gap: 4px;
+  }
+  .content {
+    padding: 20px 16px 36px;
+  }
+  .title-line {
+    gap: 8px;
+  }
+  .title-line h1 {
+    font-size: 20px;
+    width: 100%;
+    text-wrap: pretty;
+  }
+  .task-heading {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 10px;
+    margin-bottom: 12px;
+  }
+  .title-line {
+    display: contents;
+  }
+  .task-heading h1 {
+    order: -1;
+  }
+  .task-heading .action {
+    margin-left: auto;
+  }
+  .task-rest,
+  .meta {
+    width: 100%;
+  }
+  .task-rest {
+    font-size: 13px;
+  }
+  .meta {
+    font-size: 12px;
+  }
+  .meta span:not(:last-child):after {
+    margin: 0 8px 0 2px;
+  }
+  .meta svg {
+    display: none;
+  }
+  .meta code {
+    font-size: 12px;
+  }
+  .tabs {
+    gap: 20px;
+  }
+  .tabs button {
+    gap: 4px;
+    height: 43px;
+  }
+  .tabs button svg {
+    display: none;
+  }
+  .diff-stats {
+    font-size: 12px;
+    min-height: 44px;
+    gap: 7px;
+  }
+  .diff > summary,
+  .source > header {
+    padding: 8px 10px;
+    gap: 6px;
+  }
+  .file-path,
+  .source > header h3 {
+    font-size: 12px;
+  }
+  .counts {
+    font-size: 12px;
+    gap: 5px;
+  }
+  .diff .icon-btn {
+    width: 20px;
+    height: 21px;
+  }
+  .code-grid {
+    font-size: 12px;
+    line-height: 22px;
+    --gutter: 27px;
+  }
+  .gutter {
+    padding-right: 5px;
+    font-size: 11px;
+  }
+  .row:not(.hunk, .note) {
+    grid-template-columns: var(--gutter) var(--gutter) 18px 1fr;
+  }
+  .source-row {
+    grid-template-columns: 36px 1fr;
+  }
+  .source-row code {
+    padding-left: 10px;
+  }
+  .side-panel {
+    grid-template-columns: 1fr;
+  }
+  .plan,
+  .timeline,
+  .usage,
+  .dependencies,
+  .snippet {
+    padding: 16px;
+  }
+  .sub-heading {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 12px;
+  }
+  .explorer {
+    display: block;
+    margin-top: 16px;
+  }
+  .file-list {
+    max-height: 192px;
+    margin-bottom: 14px;
+  }
+  .dialog-body {
+    padding: 18px;
+  }
+  .select-list > button,
+  .task-list > button {
+    padding: 12px 10px;
+    gap: 8px;
+  }
+  .task-list strong {
+    font-size: 13px;
+  }
+  .task-list button > svg {
+    display: none;
+  }
+}
+@media (max-width: 390px) {
+  .topbar .divider,
+  .environment svg,
+  .topbar code,
+  .topbar nav:has(code) > svg:last-of-type {
+    display: none;
+  }
+  .tabs {
+    gap: 12px;
+  }
+  .tabs button {
+    font-size: 12px;
+  }
+  .file-path {
+    font-size: 11.5px;
+  }
+  .dialog-body {
+    padding: 16px;
+  }
+  .meta {
+    column-gap: 8px;
+  }
+  .meta span:not(:last-child):after {
+    display: none;
+  }
+}

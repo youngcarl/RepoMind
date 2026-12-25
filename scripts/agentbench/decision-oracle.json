@@ -1,0 +1,105 @@
+{
+  "cases": {
+    "aisle": {
+      "baseline": {
+        "hidden": 4,
+        "hidden_failed": 4,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "gold": {
+        "hidden": 4,
+        "hidden_failed": 0,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "near_miss": {
+        "hidden": 4,
+        "hidden_failed": 1,
+        "visible": 3,
+        "visible_failed": 0
+      }
+    },
+    "clips": {
+      "baseline": {
+        "hidden": 4,
+        "hidden_failed": 2,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "gold": {
+        "hidden": 4,
+        "hidden_failed": 0,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "near_miss": {
+        "hidden": 4,
+        "hidden_failed": 1,
+        "visible": 3,
+        "visible_failed": 0
+      }
+    },
+    "feed": {
+      "baseline": {
+        "hidden": 4,
+        "hidden_failed": 3,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "gold": {
+        "hidden": 4,
+        "hidden_failed": 0,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "near_miss": {
+        "hidden": 4,
+        "hidden_failed": 1,
+        "visible": 3,
+        "visible_failed": 0
+      }
+    },
+    "sensor": {
+      "baseline": {
+        "hidden": 4,
+        "hidden_failed": 4,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "gold": {
+        "hidden": 4,
+        "hidden_failed": 0,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "near_miss": {
+        "hidden": 4,
+        "hidden_failed": 1,
+        "visible": 3,
+        "visible_failed": 0
+      }
+    },
+    "tags": {
+      "baseline": {
+        "hidden": 4,
+        "hidden_failed": 4,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "gold": {
+        "hidden": 4,
+        "hidden_failed": 0,
+        "visible": 3,
+        "visible_failed": 0
+      },
+      "near_miss": {
+        "hidden": 4,
+        "hidden_failed": 1,
+        "visible": 3,
+        "visible_failed": 0
+      }
+    }
+  },
+  "dataset_sha256": "ec8300440bb185410b0b58119a65654cf7b6eece2f5c84df2fed84f7e8e4b22b"
+}

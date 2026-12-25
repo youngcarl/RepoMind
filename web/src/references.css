@@ -1,0 +1,95 @@
+.ref-audit {
+  margin-top: 10px;
+}
+.ref-audit > .btn {
+  height: 32px;
+  font-size: 12px;
+  color: var(--accent-hover);
+  padding-inline: 10px;
+}
+.ref-audit .error {
+  margin-top: 8px;
+}
+.evidence .ref-results {
+  margin-top: 12px;
+}
+.ref-results h3 {
+  flex-wrap: wrap;
+}
+.ref-items {
+  max-height: min(48dvh, 430px);
+}
+.ref-items article p {
+  color: var(--sub);
+  font-size: 12px;
+}
+.ref-candidate {
+  padding: 8px 12px;
+  font-size: 12px;
+}
+.ref-candidate + .ref-candidate {
+  border-top: 1px solid var(--edge);
+}
+.ref-range,
+.ref-hunks {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 8px;
+  color: var(--sub);
+}
+.ref-range code {
+  color: var(--accent-hover);
+}
+.ref-stages.ev-tags {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
+  gap: 4px;
+  margin-block: 8px 5px;
+}
+.ref-stages span {
+  background: var(--quiet);
+  border-radius: 6px;
+  padding: 6px;
+  justify-content: center;
+  flex-wrap: wrap;
+}
+.ref-stages b {
+  font-size: 11px;
+}
+.ref-hunks {
+  gap: 5px;
+}
+.ref-hunks button {
+  padding: 1px 7px;
+  min-height: 25px;
+  border-radius: 5px;
+  font: 550 12px var(--mono);
+  background: var(--accent-soft);
+}
+.ev-hunk:focus {
+  outline: 2px solid var(--accent);
+  outline-offset: -2px;
+  border-radius: 8px;
+  background: #f9faff;
+}
+@media (max-width: 540px) {
+  .ref-audit > .btn {
+    height: 36px;
+  }
+  .ref-candidate {
+    padding: 8px 10px;
+  }
+  .ref-stages.ev-tags {
+    grid-template-columns: repeat(auto-fit, minmax(58px, 1fr));
+  }
+  .ref-stages span {
+    flex-direction: column;
+    padding: 5px 2px;
+    gap: 3px;
+  }
+  .ref-hunks button {
+    min-height: 30px;
+    padding: 2px 9px;
+  }
+}

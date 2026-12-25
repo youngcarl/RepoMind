@@ -1,0 +1,65 @@
+{
+  "id": "joke2k__faker-808",
+  "report_sha256": "1afb9b736ffd6e9d424f0a7cebcf4eda65b5a5e425103f3e042dbcb21820625c",
+  "fixture_sha256": "ee15b3772e95eec588baf3877abd70c163852985dcf94643c4dda5373e794bb4",
+  "base_sha256": "f67b2fdb06026f9f689be91970922b7b15aed065a5314c06149d9ec808515b72",
+  "reference_patch_sha256": "76111f09e573b7bbb5b6d541f56d5a539eba9f3351294292be01f6ef05e1806a",
+  "test_patch_sha256": "f8c7ddce8b12aa8ad4448be264838066669fe62b1957d1280790de96999e9023",
+  "patch_sha256": "0b29b83314f0245c975d7c6145b1e2f2694224aa72e6761e4205ed03a4367d21",
+  "runs": [
+    {
+      "kind": "baseline",
+      "category": "expected_red_green",
+      "ok": true
+    },
+    {
+      "kind": "baseline",
+      "category": "expected_red_green",
+      "ok": true
+    },
+    {
+      "kind": "baseline",
+      "category": "expected_red_green",
+      "ok": true
+    },
+    {
+      "kind": "reference",
+      "category": "all_green",
+      "ok": true
+    },
+    {
+      "kind": "reference",
+      "category": "all_green",
+      "ok": true
+    },
+    {
+      "kind": "reference",
+      "category": "independent",
+      "ok": false
+    },
+    {
+      "kind": "candidate",
+      "category": "all_green",
+      "ok": true
+    },
+    {
+      "kind": "candidate",
+      "category": "independent",
+      "ok": false
+    }
+  ],
+  "summary": {
+    "baseline": {
+      "attempts": 3,
+      "matched": 3
+    },
+    "reference": {
+      "attempts": 3,
+      "matched": 2
+    },
+    "candidate": {
+      "attempts": 2,
+      "matched": 1
+    }
+  }
+}
