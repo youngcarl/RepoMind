@@ -61,8 +61,8 @@
   let en = false,
     choice = 0,
     paused = reduced.matches
-  if (location.pathname.startsWith('/repomind/site/')) {
-    all('.demo-link').forEach((el) => el.setAttribute('href', '/repomind/'))
+  if (location.protocol === 'file:' || !location.pathname.startsWith('/repomind/')) {
+    all('.demo-link').forEach((el) => el.setAttribute('href', '../demo/index.html'))
   }
   function faq() {
     const q = $('#query').value.trim().toLowerCase()

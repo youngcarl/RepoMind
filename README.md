@@ -1,14 +1,14 @@
 # RepoMind · 这份 AI 补丁，该合并吗？
 
-**[Windows x64 安装包](https://github.com/youngcarl/RepoMind/releases/download/v1.1.67/RepoMind-Setup-1.1.67-x64.exe)**　·　[产品官网](http://193.112.179.154/repomind/site/)　·　[全部版本与 SHA-256](https://github.com/youngcarl/RepoMind/releases/latest)
+**[Windows x64 安装包](https://github.com/youngcarl/RepoMind/releases/download/v1.1.67/RepoMind-Setup-1.1.67-x64.exe)**　·　[产品官网](http://193.112.179.154/repomind/)　·　[全部版本与 SHA-256](https://github.com/youngcarl/RepoMind/releases/latest)
 
-**[打开免登录互动演示](http://193.112.179.154/repomind/)**　·　[评审实验与局限](docs/sol100-v12.md)　·　[本地启动](docs/local-start.md)　·　[交付包复核](docs/handoff-check.md)
+**[打开免登录互动演示](http://193.112.179.154/repomind/demo/)**　·　[评审实验与局限](docs/sol100-v12.md)　·　[本地启动](docs/local-start.md)　·　[交付包复核](docs/handoff-check.md)
 
 RepoMind 是一款面向开发团队的 AI 代码评审助手。它把需求定位到源码行，生成候选补丁，再用独立测试寻找反例，让评审者看到改了什么、哪些行为已验证、哪些风险仍未排除。通过评审后，可导出带证据的变更包，离线复核。
 
 > **试一次评审**：先看补丁，决定放行或退回，再对照真实上游验证结果。在线页面是脱敏的交互回放，不上传代码、不需要密钥。也可下载后直接打开 [demo/index.html](demo/index.html)。完整工作台请按下方步骤运行。
 
-[![免登录体验：判断这份补丁是否应该合并](docs/showcase/experience.jpg)](http://193.112.179.154/repomind/)
+[![免登录体验：判断这份补丁是否应该合并](docs/showcase/experience.jpg)](http://193.112.179.154/repomind/demo/)
 
 ### 从一条需求到一份可复核的交付
 

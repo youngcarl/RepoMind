@@ -42,10 +42,12 @@ const base =
       setup,
     ])
     assert.match(await pg.innerText('.version'), new RegExp(version.replaceAll('.', '[.]')))
-    assert.match(
-      await pg.locator('.demo-link').first().getAttribute('href'),
-      /^([.][.]\/demo\/index[.]html|\/repomind\/)$/,
-    )
+    const actualHome = new URL(pg.url())
+    const preview = actualHome.protocol === 'file:' || !actualHome.pathname.startsWith('/repomind/')
+    const demo = new URL(preview ? '../demo/index.html' : '/repomind/demo/', actualHome).href
+    const links = await pg.locator('.demo-link').evaluateAll((list) => list.map((a) => a.href))
+    assert.deepEqual(links, Array(4).fill(demo))
+    assert.equal(await pg.locator('.intro .demo-link').innerText(), '在线体验')
     const rendered = async () =>
       await pg.evaluate(() => {
         const data = document.querySelector('#glass').toDataURL()
@@ -73,7 +75,12 @@ const base =
     assert((await pg.innerText('h1')).includes('Ship'))
     await pg.locator('#lang').click()
     await pg.locator('#motion').click()
-    await pg.locator('.intro .light').click()
+    await pg.locator('.intro .demo-link').click()
+    await pg.waitForURL(demo)
+    assert.match(await pg.title(), /RepoMind · 补丁评审体验/)
+    await pg.goBack()
+    await pg.locator('h1').waitFor()
+    await pg.locator('#nav a[href="#review"]').click()
     await pg.waitForTimeout(1000)
     await checkLayout('review')
     await pg.locator('.zoom').first().click()

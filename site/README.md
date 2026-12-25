@@ -1,8 +1,8 @@
 # RepoMind 官网
 
-[在线访问](http://193.112.179.154/repomind/site/) · [在线互动演示](http://193.112.179.154/repomind/)
+[在线访问](http://193.112.179.154/repomind/) · [在线互动演示](http://193.112.179.154/repomind/demo/)
 
-独立的静态页面。直接打开 `index.html` 即可体验，也可在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1`，打开 <http://127.0.0.1:8080/site/>。这里不运行模型、接收密钥或读取本机工作区。线上 `/repomind/site/` 的案例链接指向同站 `/repomind/`，本地则指向 `../demo/index.html`。
+独立的静态页面。直接打开 `index.html` 即可体验，也可在仓库根目录运行 `python -m http.server 8080 --bind 127.0.0.1`，打开 <http://127.0.0.1:8080/site/>。这里不运行模型、接收密钥或读取本机工作区。线上首页为 `/repomind/`，原入口 `/repomind/site/` 跳转到首页。点击首屏「在线体验」可进入 `/repomind/demo/`；本地预览时指向 `../demo/index.html`。
 
 - `water.js`、`lake.js`：玻璃与湖面分层绘制。指针移动控制玻璃的透视，点击或轻触可让三层分离再回弹。水面倒影和飞鸟随画面更新，移出视口后停绘。
 - `motion.js`、`wake.js`：原生滚动驱动评审卡片、步骤指示和下载区的飞行轨迹，指针移动与点按产生短暂的水纹。支持全局暂停与系统减少动态效果偏好。
