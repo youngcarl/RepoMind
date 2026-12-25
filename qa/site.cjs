@@ -105,6 +105,67 @@ const base =
       )
       assert(delta <= 1, 'overflow ' + width + ' ' + delta)
     }
+    // The motion switch controls all animations, not only the hero.
+    const center = (sel) =>
+      pg.locator(sel).evaluate((el) => el.scrollIntoView({ block: 'center', behavior: 'instant' }))
+    await pg.setViewportSize({ width: 1280, height: 800 })
+    await center('#step2')
+    await pg.locator('.journey a[href="#step2"][aria-current="step"]').waitFor()
+    assert.equal(await pg.locator('.cascade article[data-read]').getAttribute('id'), 'step2')
+    assert.equal(
+      await pg
+        .locator('.cascade article')
+        .last()
+        .evaluate((el) => getComputedStyle(el).transform),
+      'none',
+    )
+    await center('.connect')
+    const activeStep = () => pg.locator('.rm-step[aria-current="step"]').innerText()
+    const before = await activeStep()
+    await pg.locator('.rm-demo button').click()
+    assert.notEqual(before, await activeStep())
+    await pg.locator('#motion').click()
+    await pg.locator('.rm-demo button').click()
+    await pg
+      .locator('.rm-current .rm-step')
+      .getByText('测试回复', { exact: true })
+      .waitFor({ timeout: 4000 })
+    await pg.locator('.choices [data-provider="0"]').click()
+    assert.equal(await pg.locator('.rm-current .rm-step span').innerText(), '请求模型列表')
+    await center('#guide')
+    await pg.locator('#query').fill('')
+    const help = pg.locator('#answers summary').first()
+    await help.click()
+    await pg.waitForTimeout(430)
+    assert(
+      await pg
+        .locator('#answers details')
+        .first()
+        .evaluate((el) => el.open),
+    )
+    await help.click()
+    await pg.waitForTimeout(430)
+    assert(
+      !(await pg
+        .locator('#answers details')
+        .first()
+        .evaluate((el) => el.open)),
+    )
+    await center('#download')
+    const pose = () => pg.locator('#plane').getAttribute('transform')
+    const flying = await pose()
+    await pg.waitForTimeout(280)
+    assert.notEqual(flying, await pose())
+    await pg.locator('#motion').click()
+    await pg.waitForTimeout(160)
+    const stopped = await pose()
+    await pg.waitForTimeout(180)
+    assert.equal(stopped, await pose())
+    assert.equal(
+      await pg.evaluate(() => document.getAnimations().filter((a) => a.playState === 'running').length),
+      0,
+    )
+    console.log('motion: review, model cycle, help, flight and global pause OK')
     console.log('demo href', await pg.locator('.demo-link').first().getAttribute('href'))
     console.log('page problems', problems)
     assert.equal(problems.length, 0)

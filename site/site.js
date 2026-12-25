@@ -76,6 +76,7 @@
         para = document.createElement('p')
       label.textContent = title
       para.textContent = body
+      item.style.setProperty('--order', list.childElementCount)
       item.append(label, para)
       list.append(item)
     })
@@ -101,7 +102,7 @@
     $('#providerCopy').textContent = data[en ? 2 : 1]
     $('#modelIcon').src = 'icons/' + data[0].toLowerCase() + '.svg'
     if (!paused)
-      for (const s of ['#modelIcon', '.connect-info']) {
+      for (const s of ['.connect-info']) {
         $(s).animate(
           [
             { opacity: 0.15, transform: 'translateY(8px)' },
@@ -114,40 +115,6 @@
   all('[data-provider]').forEach((b) =>
     b.addEventListener('click', () => select(Number(b.dataset.provider))),
   )
-  const cards = all('.cascade article')
-  let waiting = false
-  function reveal() {
-    waiting = false
-    const vh = innerHeight
-    for (const card of cards) {
-      const d = card.offsetTop + card.offsetParent.getBoundingClientRect().top
-      const f = paused ? 0 : Math.max(0, Math.min(1, (d / vh - 0.43) / 0.62))
-      const t = f * f * (3 - 2 * f)
-      card.style.transform =
-        t > 0
-          ? 'perspective(1150px) translateY(' +
-            t * 65 +
-            'px) rotateX(' +
-            t * 29 +
-            'deg) rotateY(' +
-            t * 9 +
-            'deg) rotateZ(-' +
-            t * 4 +
-            'deg) scale(' +
-            (1 - t * 0.13) +
-            ')'
-          : 'none'
-      card.style.opacity = 1 - 0.66 * t
-    }
-  }
-  function schedule() {
-    if (!waiting) {
-      requestAnimationFrame(reveal)
-      waiting = true
-    }
-  }
-  window.addEventListener('scroll', schedule, { passive: true })
-  window.addEventListener('resize', schedule)
   function motion() {
     root.classList.toggle('still', paused)
     root.classList.toggle('resumed', !paused)
@@ -162,7 +129,6 @@
         : '暂停动效'
     if (paused) for (const a of document.getAnimations()) a.cancel()
     document.dispatchEvent(new CustomEvent('repo:motion', { detail: paused }))
-    schedule()
   }
   $('#motion').onclick = () => {
     paused = !paused
@@ -179,6 +145,7 @@
       if (!el.hasAttribute('data-zh')) el.dataset.zh = el.textContent
       el.textContent = en ? el.dataset.en : el.dataset.zh
     })
+    document.dispatchEvent(new CustomEvent('repo:language', { detail: en }))
     $('#query').placeholder = en ? 'Search for installation, keys or tests' : '搜一搜安装、密钥或测试'
     $('#query').setAttribute('aria-label', en ? 'Search help' : '搜索帮助')
     $('#query').value = ''
